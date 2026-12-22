@@ -1,5 +1,5 @@
 (function () {
-  var root = document.documentElement, motion = root.classList.contains("motion"), os = root.getAttribute("data-os") || "other";
+  var root = document.documentElement, motion = root.classList.contains("motion"), pinned = root.classList.contains("pinned"), body = document.body, os = root.getAttribute("data-os") || "other";
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
   function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -30,123 +30,423 @@
 
   var base = "https://github.com/pullyard/pullyard/releases/latest/download/";
   var dl = {
-    mac: [base + "PullYard.dmg", "Download for macOS", "#i-apple", "macOS 14+, Apple Silicon and Intel."],
-    windows: [base + "PullYard-windows-x64-setup.exe", "Download for Windows", "#i-windows", "Windows 10 and 11, x64. ARM64 below."],
-    linux: [base + "PullYard-linux-x86_64.flatpak", "Download for Linux", "#i-linux", "Flatpak for any distribution. .deb and tarball below."]
-  }[os];
-  if (dl) {
-    $$("[data-download],[data-download-final]").forEach(function (b) { b.href = dl[0]; });
-    $("[data-download-label]").textContent = dl[1];
-    $("[data-download-icon] use").setAttribute("href", dl[2]);
-    $("[data-os-note]").textContent = dl[3];
+    mac: ["PullYard.dmg", "Download for macOS", "#i-apple", "macOS 14+, Apple Silicon and Intel. Not notarized yet, so the first launch takes one extra step."],
+    windows: ["PullYard-windows-x64-setup.exe", "Download for Windows", "#i-windows", "Windows 10 and 11, x64; ARM64 below. Not code-signed yet, so SmartScreen may ask once."],
+    linux: ["PullYard-linux-x86_64.flatpak", "Download for Linux", "#i-linux", "Flatpak for any distribution, with one Flathub command first. .deb and tarball below."]
+  };
+  var started = {
+    mac: "Your download should start now. macOS blocks the first launch, so step 3 shows how to allow it.",
+    windows: "Your download should start now. If SmartScreen appears on the first launch, step 2 shows what to choose.",
+    linux: "Your download should start now. Run the Flathub command once before installing the Flatpak."
+  };
+  var mine = dl[os], liveBox = $("[data-live]"), saidT = 0;
+  function say(t) { liveBox.textContent = ""; clearTimeout(saidT); saidT = setTimeout(function () { liveBox.textContent = t; }, 60); }
+  if (mine) {
+    $$("[data-download],[data-download-final]").forEach(function (b) { b.href = base + mine[0]; });
+    $$("[data-download-label],[data-final-label]").forEach(function (b) { b.textContent = mine[1]; });
+    $("[data-download-icon] use").setAttribute("href", mine[2]);
+    $("[data-os-note]").textContent = mine[3];
   } else {
-    $$("[data-download-label],[data-final-label]").forEach(function (s) { s.textContent = "Get it for your computer"; });
+    $$("[data-download-label],[data-final-label]").forEach(function (b) { b.textContent = "Get it for your computer"; });
     $("[data-download-icon]").style.display = "none";
     $("[data-os-note]").textContent = "For macOS, Windows and Linux.";
   }
+  function firstStep(name) {
+    var note = $("[data-started]");
+    note.textContent = started[name]; note.hidden = false;
+    $$(".hl").forEach(function (e) { e.classList.remove("hl"); });
+    var el = $("#os-" + name + " [data-first]");
+    if (el) el.classList.add("hl");
+    say(started[name]);
+  }
+  $$("[data-download],[data-download-final]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!mine) return;
+      setTimeout(function () {
+        var tab = $("#tab-" + os);
+        if (tab.getAttribute("aria-selected") !== "true") tab.click();
+        firstStep(os);
+        $("#install").scrollIntoView({ behavior: "auto", block: "start" });
+      }, 60);
+    });
+  });
+  $$(".os-side a[href*='/download/']").forEach(function (a) {
+    a.addEventListener("click", function () { firstStep(a.closest("[data-os-panel]").getAttribute("data-os-panel")); });
+  });
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-copy]")) say("Copied"); });
+
+  var send = $("[data-send]");
+  send.addEventListener("click", function () {
+    var url = "https://pullyard.app/";
+    function done(ok) { send.textContent = ok ? "Link copied" : url; say(ok ? "Link copied" : url); setTimeout(function () { send.textContent = "Send the link"; }, 4000); }
+    function copy() { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false); }
+    if (navigator.share) navigator.share({ title: "PullYard", text: "PullYard: pull requests, out of the browser", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    else copy();
+  });
+
+  var menuBtn = $("[data-menu]"), nav = $("#menu");
+  function menu(open, focus) {
+    root.classList.toggle("menu-open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (focus) menuBtn.focus();
+  }
+  menuBtn.addEventListener("click", function () { menu(menuBtn.getAttribute("aria-expanded") !== "true"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) menu(false); });
+  $(".hud").addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !root.classList.contains("menu-open")) return;
+    var first = $("a", nav);
+    if (!e.shiftKey && e.target === menuBtn) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && e.target === first) { e.preventDefault(); menuBtn.focus(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("menu-open")) menu(false, true); });
+  document.addEventListener("click", function (e) { if (root.classList.contains("menu-open") && !e.target.closest(".hud")) menu(false); });
+  $(".hud").addEventListener("focusout", function (e) { if (root.classList.contains("menu-open") && e.relatedTarget && !e.relatedTarget.closest(".hud")) menu(false); });
+
+  (function () {
+    var desk = $("[data-desk]"), from = {}, fix = $("[data-fix]"), msg = $("[data-try-msg]"), input = $("[data-try-input]"), had = false;
+    $$("[data-win]", desk).forEach(function (w) { w.tabIndex = -1; });
+    msg.setAttribute("role", "status");
+    new MutationObserver(function () { input.setAttribute("aria-invalid", msg.classList.contains("is-error") ? "true" : "false"); }).observe(msg, { attributes: true, attributeFilter: ["class"] });
+    function back(name) { var b = from[name] || $('.dk[data-open="' + name + '"]', desk); if (b) b.focus({ preventScroll: true }); }
+    desk.addEventListener("click", function (e) {
+      if (!e.isTrusted && !desk.contains(document.activeElement)) return;
+      var o = e.target.closest("[data-open]"), w = e.target.closest("[data-win]");
+      if (o) { var n = o.getAttribute("data-open"); from[n] = o; $('[data-win="' + n + '"]', desk).focus({ preventScroll: true }); }
+      else if (w && e.target.closest("[data-close],[data-min]")) back(w.getAttribute("data-win"));
+      else if (had && e.target.closest("[data-fix]")) { var a = $("[data-agent]", desk); a.tabIndex = -1; a.focus({ preventScroll: true }); }
+    });
+    desk.addEventListener("click", function () { had = document.activeElement === fix; }, true);
+    desk.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var w = $(".win.is-open.is-front:not(.is-closing)", desk);
+      if (!w) return;
+      e.preventDefault();
+      $("[data-close]", w).click();
+    });
+    var log = $("[data-agent-log]");
+    new MutationObserver(function () {
+      var l = log.lastElementChild;
+      if (l && /^Pushed to/.test(l.textContent.trim())) l.innerHTML = '<span class="edit">Committed in its own worktree. You push and reply.</span>';
+    }).observe(log, { childList: true });
+  })();
 
   var rows = window.pyRows, names = Object.keys(rows), idx = {};
   names.forEach(function (n, i) { idx[n] = i; });
   var cv = $("#sky"), light = null;
-  try { light = window.pyLight(cv, names.map(function (n) { return rows[n]; })); } catch (e) {}
-  if (light) cv.style.background = "none";
+  try { light = window.pyLight(cv, names.map(function (n) { return rows[n]; }), glEvent); } catch (e) {}
+  function glEvent(kind) {
+    drawn = false;
+    root.classList.remove("drawn", "lit");
+    if (kind === "back") { force = true; if (motion) wake(); else still(); }
+  }
 
-  var BLUE = [0.3, 0.6, 1], WARM = [1, 0.42, 0.25], LEAF = [0.22, 0.85, 0.5], DUSK = [0.5, 0.42, 1];
-  var W = 0, H = 0, A = 1, small = false, keys = [], pins = [], y = window.scrollY, sy = y, docH = 1;
-  var by = {};
+  var BLUE = [0.3, 0.6, 1], WARM = [1, 0.42, 0.25], LEAF = [0.22, 0.85, 0.5], DUSK = [0.5, 0.42, 1], NIGHT = [0.02, 0.03, 0.05];
+  var W = 0, H = 0, CH = 1, A = 1, AC = 1, small = false, keys = [], pins = [], y = window.scrollY, sy = y, docH = 1, linkB = 1;
+  var by = {}, seaL = 0.16, slitHor = 0.46, slitY = 0;
   $$("[data-k]").forEach(function (el) { by[el.getAttribute("data-k")] = { el: el, top: 0, h: 0 }; });
+  var CUTS = { flow: [0.16, 0.355, 0.54, 0.725, 0.91], loop: [0.20, 0.38, 0.68], tabs: [0.46], board: [0.30, 0.63, 0.96] };
   $$("[data-pin]").forEach(function (el) {
-    pins.push({ el: el, name: el.getAttribute("data-pin"), n: +el.getAttribute("data-steps") || 0, parts: $$("[data-s]", el), at: -1, sec: by[el.getAttribute("data-k")] });
+    var name = el.getAttribute("data-pin");
+    pins.push({ el: el, name: name, cuts: CUTS[name], parts: $$("[data-s]", el), at: -9, sec: by[el.getAttribute("data-k")] });
   });
 
+  function mixc(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  function trav(t) {
+    t = cl(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - 4 * Math.pow(1 - t, 3);
+  }
+  function outc(t) { return 1 - Math.pow(1 - cl(t, 0, 1), 3); }
+
+  var tw = {}, at0 = 0, tryAt, dropH = 0;
+  function timed(name, goal, up, down) {
+    var t = tw[name] || (tw[name] = { v: goal, g: goal, u: up, d: down });
+    t.g = goal; t.u = up; t.d = down === undefined ? up : down;
+    return t.v;
+  }
+  function jump(name, v) { if (tw[name]) { tw[name].v = v; tw[name].g = v; } }
+  function advance(ms) {
+    var live = false;
+    for (var n in tw) {
+      var t = tw[n];
+      if (t.v === t.g) continue;
+      live = true;
+      var d = ms / Math.max(1, t.g > t.v ? t.u : t.d);
+      t.v = Math.abs(t.g - t.v) <= d ? t.g : t.v + (t.g > t.v ? d : -d);
+    }
+    return live;
+  }
+  function prog(name, at) { var s = by[name]; return (at - s.top) / Math.max(1, s.h - H); }
+
+  var hostList = $$("[data-hosts] li"), hostTop = 0, beamY = 0, chips = $$("[data-chips] span"), chipW = [];
+  var one = $("[data-one]"), shot = $("img", one), drops = $$("[data-drop]"), many = $("[data-many]"), shade = $(".hero-shade"), mirror = $("[data-mirror]");
+  var mover = $(".mover"), track = $(".track"), cols = $$(".track .col"), colW = 0, moverY = 0;
+  var veil = $("[data-veil]"), wholeT = $("#flow-title"), figs = [$("[data-glass]")].concat($$(".flow-steps figure")), plane = [], stops = [];
+  var edge = $("[data-edge]"), wipes = {}, deskF = $(".desk-frame"), tabRow = $(".os-tabs"), osBtn = null;
+  $$("[data-w]").forEach(function (el) { wipes[el.getAttribute("data-w")] = { a: el, b: el.firstElementChild, w: 0, x: 0 }; });
+  var logs = $$("[data-log] li"), sum = $$(".story blockquote p")[1], words = $("[data-word]");
+  var frame0 = { l: 0, t: 0, w: 1, h: 1 }, R = { x0: 0, y0: 0, x1: 1, y1: 1 }, spine = { top: 0, h: 1, x: 0, stop: 0.3 }, rowY = 0, rowX = 1;
+  var seat = chips.map(function (c, i) { var side = i % 2 ? 1 : -1, k = (i * 5 % 14) / 13; return [-0.92 + 1.84 * k, side * (0.58 + 0.26 * ((i * 3 % 7) / 6)), (i % 5 - 2) * 2.4]; });
+  var lampT = 1;
+  (function () { var c = rows.boat.col, n = c.length / 4; for (var i = 0; i < n; i++) if (c[i * 4] > 0 && c[i * 4 + 1] / c[i * 4] > 0.78 && c[i * 4 + 1] / c[i * 4] < 0.82) { lampT = i / (n - 1); break; } })();
+
   function film() {
-    var hh = (parseFloat(getComputedStyle($(".hero")).getPropertyValue("--hz")) || 36) / 100, base = hh * 2 - 1, list = [];
-    var vx = small ? 0 : 0.72, vy = small ? 0.72 : 0;
+    var hz = (parseFloat(getComputedStyle(by.hero.el).getPropertyValue("--hz")) || 36) / 100, list = [];
+    function up(f) { return 1 - H * (1 - f) / CH; }
+    var hh = 1 - by.hero.h * (1 - hz) / CH, sea = up(seaL) * 2 - 1, wide = small ? 0.62 : 1;
+    slitY = up(slitHor);
     function add(sec, p, shape, o) {
-      var k = { sec: sec, p: p, shape: shape, x: 0, y: 0, scale: 1, yaw: 0, pitch: 0, hor: hh, water: 1, main: 1, gain: 1, amp: 1, tint: BLUE, stars: 1, veilx: 0, veily: 0 };
+      var k = { sec: sec, p: p, shape: shape, x: 0, y: 0, scale: 1, yaw: 0, pitch: 0, hor: seaL, water: 1, main: 0.5, gain: 1, amp: 1, tint: BLUE, stars: 1, thick: 0, count: small ? 28 : 40, ys: 1, lag: 1 };
       for (var n in o) k[n] = o[n];
-      if (sec === "flow") { k.veilx = vx; k.veily = vy; }
+      k.hor = sec === "hero" ? hh : up(k.hor);
       list.push(k);
     }
-    var wide = small ? 0.62 : 1;
-    add("hero", 0, "hero", { y: base, x: small ? 0.62 : 0.42, scale: small ? 0.72 : 1 });
-    add("hosts", 0.02, "fan", { y: small ? 0.32 : 0, hor: 0.12, main: 0.6, scale: small ? 0.8 : 1, x: small ? 0.52 : -0.35 });
-    add("hosts", 0.92, "fan", { y: small ? 0.32 : 0, hor: 0.12, main: 0.6, scale: small ? 0.8 : 1, x: small ? 0.3 : -0.55 });
-    add("say", 0.02, "wave", { hor: 0.16, main: 0.5, gain: 0.7, scale: 1.1, tint: DUSK });
-    add("say", 0.30, "wave", { hor: 0.16, main: 0.5, gain: 0.7, scale: 1.2, x: -0.12, tint: DUSK });
-    add("say", 0.42, "burn", { hor: 0.16, main: 0.5, gain: 0.7, scale: 1.1, tint: WARM });
-    add("say", 0.62, "burn", { hor: 0.16, main: 0.5, gain: 0.7, scale: 1.2, x: -0.12, tint: WARM });
-    add("say", 0.74, "land", { y: -0.68, hor: 0.16, gain: 0.8, scale: 1.2, tint: LEAF });
-    add("say", 1, "land", { y: -0.52, hor: 0.24, gain: 0.8, scale: 1.2, tint: LEAF });
-    add("flow", 0.04, "under", { hor: 0.24, x: 0.1, scale: wide });
-    add("flow", 0.17, "under", { hor: 0.24, scale: wide });
-    add("flow", 0.25, "split", { hor: 0.14, main: 0.5, scale: wide, y: small ? 0.3 : 0 });
-    add("flow", 0.37, "split", { hor: 0.14, main: 0.5, scale: wide * 1.1, y: small ? 0.3 : 0 });
-    add("flow", 0.45, "braid", { hor: 0.14, main: 0.5, y: small ? 0.4 : 0.05, x: 0.2, scale: wide, tint: WARM });
-    add("flow", 0.57, "braid", { hor: 0.14, main: 0.5, y: small ? 0.4 : 0.05, x: -0.2, scale: wide, tint: WARM });
-    add("flow", 0.65, "hoop", { hor: 0.10, main: 0.5, x: small ? 0 : A * 0.36, y: small ? 0.42 : 0, scale: small ? 0.42 : 0.92, tint: LEAF });
-    add("flow", 0.77, "hoop", { hor: 0.10, main: 0.5, x: small ? 0 : A * 0.36, y: small ? 0.42 : 0, scale: small ? 0.42 : 0.92, yaw: 0.3, pitch: 0.2, tint: LEAF });
-    add("flow", 0.86, "merge", { hor: 0.16, y: -0.68, scale: wide, tint: LEAF });
-    add("flow", 1, "merge", { hor: 0.16, y: -0.68, x: -0.5, scale: wide, tint: LEAF });
-    var loopS = Math.min(0.88, A * 0.68);
+    var hx = small ? 0.62 : 0.42, hs = small ? 0.72 : 1, hy = hh * 2 - 1;
+    add("hero", 0, "hero", { y: hy, x: hx, scale: hs, main: 1 });
+    add("hero", 0.14, "hero", { y: hy + 0.10, x: hx, scale: hs * 1.03, main: 1 });
+    add("hero", 0.60, "hero", { y: hy + 0.72, x: hx, scale: hs * 1.12, main: 0.8 });
+    add("flow", 0, "under", { x: 0.35, scale: wide, gain: 0.62 });
+    add("flow", 1, "under", { x: -0.55, scale: wide, gain: 0.62 });
+    var fx = small ? -0.12 : -0.35, fy = small ? 0.30 : 1 - 2 * beamY / CH;
+    add("hosts", 0.08, "weave", { x: fx, y: fy, scale: wide * (small ? 1.2 : 1) });
+    add("hosts", 0.50, "rails", { x: fx, y: fy, scale: wide * (small ? 1.2 : 1), lag: 0.4 });
+    add("hosts", 0.62, "fan", { x: fx, y: fy, scale: wide * (small ? 1.2 : 1), lag: 0 });
+    add("hosts", 1, "fan", { x: fx, y: fy, scale: wide * (small ? 1.2 : 1), lag: 0 });
+    add("say", -0.05, "wire", { y: -0.40, gain: 0.5, main: 0.4, count: small ? 5 : 7 });
+    add("say", 0.52, "wire", { y: -0.40, x: -0.1, gain: 0.5, main: 0.4, count: small ? 5 : 7 });
+    add("say", 0.54, "wire", { y: -0.40, x: -0.1, gain: 0, main: 0.35, count: 7 });
+    add("say", 0.57, "line", { y: sea, gain: 0, main: 0.35, tint: LEAF });
+    add("say", 0.75, "line", { y: sea, gain: 0.7, main: 0.7, tint: LEAF });
+    add("say", 1, "line", { y: sea, gain: 0.8, main: 0.7, tint: LEAF });
+    var loopS = Math.min(0.88, A * 0.68), lo = small ? "loopv" : "loop", ly = small ? 0.04 : 0.0, ls = small ? 0.74 : loopS;
     root.style.setProperty("--lobe", (loopS * 37.5).toFixed(1) + "vh");
-    var lo = small ? "loopv" : "loop";
-    add("loop", 0.06, lo, { hor: 0.045, main: 0.4, y: small ? 0.02 : -0.12, scale: small ? 0.74 : loopS, yaw: 0.05, tint: WARM });
-    add("loop", 0.94, lo, { hor: 0.045, main: 0.4, y: small ? 0.02 : -0.12, scale: small ? 0.74 : loopS, yaw: -0.05, tint: LEAF });
-    add("calm1", 0.3, "rest", { hor: 0.06, y: -0.88, gain: 0.3, main: 0.3, tint: BLUE });
-    add("try", 0.0, "calm", { hor: 0.14, y: -0.4, gain: 0.45 });
-    add("try", 0.9, "calm", { hor: 0.14, y: 0.1, gain: 0.5 });
-    add("tabs", 0.02, "knot", { hor: 0.10, main: 0.4, scale: small ? 0.62 : 1, tint: WARM, gain: 0.85 });
-    add("tabs", 0.36, "knot", { hor: 0.10, main: 0.4, scale: small ? 0.58 : 0.92, yaw: 0.35, tint: WARM, gain: 0.85 });
-    add("tabs", 0.66, "straight", { hor: 0.24, main: 0.6, y: small ? -0.24 : -0.34, tint: BLUE });
-    add("tabs", 1, "straight", { hor: 0.24, main: 1, y: -0.52, tint: BLUE });
-    add("calm2", 0.6, "rest", { hor: 0.07, y: -0.86, gain: 0.3, main: 0.3 });
-    add("board", 0.05, "stair", { hor: 0.08, main: 0.4, scale: small ? 0.8 : 1, x: small ? 0.15 : 0.42, y: small ? 0.1 : -0.1, tint: DUSK });
-    add("board", 0.95, "stair", { hor: 0.08, main: 0.4, scale: small ? 0.8 : 1, x: small ? -0.15 : 0.3, y: small ? 0.1 : -0.16, tint: LEAF });
-    add("inside", 0.15, "calm", { hor: 0.06, main: 0.3, y: 0.0, gain: 0.34, amp: 2.4, tint: DUSK });
-    add("inside", 0.85, "calm", { hor: 0.06, main: 0.3, y: 0.0, gain: 0.34, amp: 2.4, yaw: 0.2, tint: DUSK });
-    add("story", 0.12, "spine", { hor: 0.06, main: 0.3, x: -A * (small ? 0.86 : 0.74), tint: DUSK });
-    add("story", 0.9, "spine", { hor: 0.06, main: 0.3, x: -A * (small ? 0.86 : 0.74), y: 0.1, tint: BLUE });
-    add("faq", 0.25, "rest", { hor: 0.06, main: 0.25, y: -0.88, gain: 0.2 });
-    add("faq", 0.8, "rest", { hor: 0.06, main: 0.25, y: -0.88, gain: 0.2 });
-    add("install", 0.2, "three", { hor: 0.16, y: small ? 0.5 : 0.34, scale: small ? 0.7 : 1, gain: 0.4, main: 0.6 });
-    add("install", 0.7, "three", { hor: 0.16, y: small ? 0.5 : 0.2, scale: small ? 0.7 : 1, gain: 0.4 });
-    add("end", 0.5, "boat", { hor: 0.3, y: -0.4 + 0.294 * (small ? 0.35 : 0.54), x: small ? A * 0.2 : A * 0.52, scale: small ? 0.35 : 0.54 });
-    add("end", 1, "boat", { hor: 0.3, y: -0.4 + 0.294 * (small ? 0.35 : 0.54), x: small ? A * 0.3 : A * 0.60, scale: small ? 0.35 : 0.54 });
+    add("loop", 0.14, lo, { main: 0.4, y: ly, scale: ls, yaw: 0.16, tint: WARM });
+    add("loop", 0.34, lo, { main: 0.4, y: ly, scale: ls, yaw: 0, tint: WARM, lag: 0 });
+    add("loop", 0.70, lo, { main: 0.4, y: ly, scale: ls, yaw: 0, tint: mixc(WARM, LEAF, 0.4), lag: 0 });
+    add("loop", 0.88, lo, { main: 0.4, y: ly, scale: ls, yaw: -0.14, tint: LEAF, lag: 0 });
+    add("loop", 1, lo, { main: 0.4, y: ly, scale: ls, yaw: -0.14, tint: LEAF, lag: 0 });
+    add("calm1", 0.06, lo, { main: 0.2, y: ly, scale: ls * 3.6, gain: 0.2, yaw: -0.1, tint: LEAF, lag: 0 });
+    add("calm1", 0.19, lo, { hor: 30 / H, main: 0.1, y: ly, scale: ls * 8, gain: 0, yaw: -0.1, tint: LEAF, lag: 0 });
+    add("calm1", 0.20, "macro", { hor: 30 / H, main: 0.1, gain: 0, thick: 1, count: 6, x: 0.9, y: 0.3, tint: LEAF });
+    add("calm1", 0.40, "macro", { hor: 30 / H, main: 0.1, gain: 0.06, thick: 1, count: 6, x: 0.3, y: 0.2, tint: BLUE });
+    add("calm1", 0.66, "macro", { hor: 30 / H, main: 0.1, gain: 0.06, thick: 1, count: 6, x: -0.3, y: -0.1, tint: DUSK });
+    add("calm1", 1.0, "macro", { hor: 30 / H, main: 0.1, gain: 0, thick: 1, count: 6, x: -1.2, y: -0.1, tint: BLUE });
+    add("try", 0.5, "calm", { main: 0.35, gain: 0 });
+    var ks = small ? 0.62 : 1, rw = (R.x1 - R.x0), rh = (R.y1 - R.y0), sc = rw * AC, rx = (R.x0 + R.x1 - 1) * AC, ys = rh / sc, v = small ? "v" : "";
+    var slit = { hor: slitHor, x: rx, y: slitY * 2 - 1, scale: sc, ys: ys, main: 0, stars: 0, tint: NIGHT, gain: 0.42, count: 14 };
+    var open = { hor: slitHor, x: rx, y: R.y0 + R.y1 - 1, scale: sc, ys: ys, main: 0, stars: 0, tint: NIGHT, gain: 0.34, count: 14, lag: 0 };
+    add("tabs", -0.42, "knot", { main: 0.4, scale: ks * 1.5, tint: WARM, gain: 0 });
+    add("tabs", 0.0, "knot", { main: 0.4, scale: ks, tint: WARM, gain: 0.85 });
+    add("tabs", 0.26, "knot", { main: 0.4, scale: ks * 0.9, yaw: 0.35, tint: WARM, gain: 0.85 });
+    add("tabs", 0.445, "slit" + v, slit);
+    add("tabs", 0.545, "slit" + v, slit);
+    add("tabs", 0.70, "frame" + v, open);
+    add("tabs", 0.88, "frame" + v, open);
+    add("tabs", 1, "frame" + v, { hor: slitHor, x: rx, y: R.y0 + R.y1 - 1, scale: sc, ys: ys, main: 0.5, stars: 0, tint: BLUE, gain: 0, lag: 0 });
+    add("calm2", 0.95, "rest", { hor: 0.24, gain: 0, main: 0.5 });
+    if (by.board.h) { add("board", 0, "rest", { gain: 0, main: 0.5, tint: DUSK }); add("board", 1, "rest", { gain: 0, main: 0.5, tint: DUSK }); }
+    add("inside", 0.15, "calm", { hor: 30 / H, main: 0.1, gain: 0, tint: DUSK });
+    add("inside", 0.95, "calm", { hor: 30 / H, main: 0.1, gain: 0, tint: DUSK });
+    var sp = { gain: 0, hor: 30 / H, main: 0.1, x: spine.x, scale: 1, tint: DUSK, lag: 0, count: 12 };
+    add("story", 0.1, "rest", sp); add("story", 0.9, "rest", sp);
+    add("faq", 0.5, "rest", { hor: 30 / H, main: 0.1, gain: 0 });
+    var tr = { gain: 0, hor: 30 / H, main: 0.1, lag: 0, count: 24 };
+    add("install", 0.1, "rest", tr); add("install", 0.8, "rest", tr);
+    var bs = small ? A * 0.40 : A * 0.19, se = up(small && H < 640 ? 0.20 : 0.27) * 2 - 1, eh = small && H < 640 ? 0.20 : 0.27, bt = { hor: eh, main: 0.5, y: se + 0.07 * bs, x: A - bs * (small ? 1.95 : 2.3), scale: bs, count: small ? 20 : 26, lag: 0 };
+    add("end", -0.25, "rest", { hor: 30 / H, gain: 0, main: 0.2 }); add("end", 0.06, "boat", bt); add("end", 1, "boat", bt);
+    var go = {}; for (var bk in bt) go[bk] = bt[bk]; go.gain = 0; go.x += AC * 0.5; add("end", 1.6, "boat", go);
+    add("foot", 0.62, "rest", { hor: 30 / H, gain: 0, main: 0.3 });
+    add("foot", 1, "rest", { hor: 30 / H, gain: 0, main: 0.8 });
     return list;
   }
 
-  var hosts = $$("[data-hosts] li"), chips = $$("[data-chips] span"), glass = $("[data-glass]");
-  var seat = chips.map(function (c, i) { var a = i * 2.4, r = 0.52 + 0.44 * ((i * 7 % 14) / 14); return [Math.cos(a) * r, Math.sin(a) * r, (i % 5 - 2) * 3]; });
+  function flowPlan() {
+    var u = Math.min(W, H * 1.6), WW = small ? W * 1.72 : u * 1.10, WH = WW * 612 / 1010, i;
+    var sizes = figs.map(function (f) { return [f.offsetWidth, f.offsetHeight]; });
+    plane = [[0, 0], [WW * 190 / 1010, WH * 52 / 612], [WW * 452 / 1010, WH * 52 / 612]];
+    var aw = sizes[3], cw = sizes[4], mw = sizes[5];
+    if (small) {
+      var lx = WW * 321 / 1010, ly = WH * 160 / 612;
+      for (i = 2; i < 6; i++) plane[i] = [lx + W * (i - 1) - sizes[i][0] / 2, ly - sizes[i][1] / 2];
+      stops = [[0, 0, 1, W * 0.052, H * 0.33]];
+      for (i = 1; i < 6; i++) { var top = Math.max(sizes[i][1] * (i === 1 ? 1.72 : 1) / 2 + H * 0.02, H * 0.27); stops.push([lx + W * (i - 1), ly, i === 1 ? 1.72 : 1, W * 0.5, Math.min(top + H * 0.045, H * 0.32)]); }
+    } else {
+      var ax = WW * 1.06;
+      plane[3] = [ax, WH * 0.46];
+      plane[4] = [ax + u * 0.10, WH * 0.46 - cw[1] - u * 0.09];
+      plane[5] = [plane[4][0] + cw[0] + u * 0.07, plane[4][1] - u * 0.03];
+      var s0 = Math.min(W * 0.66, H * 1.06) / WW;
+      stops = [[WW / 2, WH / 2, s0, W * 0.5, H * 0.585], [plane[1][0] + WW * 131 / 1010, WH * 0.30, 1.42, W * 0.655, H * 0.5], [plane[2][0] + WW * 279 / 1010, WH * 0.50, 0.98, W * 0.652, H * 0.5]];
+      stops.push([plane[3][0] + aw[0] / 2, plane[3][1] + aw[1] / 2, 1, W * 0.655, H * 0.5]);
+      stops.push([plane[4][0] + cw[0] / 2, plane[4][1] + cw[1] / 2, 1, W * 0.655, H * 0.5]);
+      stops.push([plane[5][0] + mw[0] / 2, plane[5][1] + mw[1] / 2, 1, W * 0.655, H * 0.5]);
+    }
+  }
 
   function measure() {
-    W = root.clientWidth; H = window.innerHeight; A = W / H; small = W <= 760;
-    var top = window.scrollY;
-    for (var n in by) { var r = by[n].el.getBoundingClientRect(); by[n].top = r.top + top; by[n].h = r.height; }
+    W = root.clientWidth; H = window.innerHeight; A = W / H; small = W <= 760; CH = Math.max(H, cv.clientHeight || H); AC = W / CH;
+    var top = window.scrollY, n;
+    for (n in by) { var r = by[n].el.getBoundingClientRect(); by[n].top = r.top + top; by[n].h = r.height; }
     docH = root.scrollHeight;
+    linkB = $(".foot-grid").getBoundingClientRect().bottom + window.scrollY;
+    colW = cols.length > 1 ? cols[1].offsetLeft - cols[0].offsetLeft : 0;
+    if (pinned) {
+      var st0 = one.parentElement.getBoundingClientRect(), o = one.getBoundingClientRect();
+      frame0 = { l: o.left - st0.left, t: o.top - st0.top, w: o.width, h: o.height };
+      R = { x0: frame0.l / W, x1: (frame0.l + frame0.w) / W, y1: 1 - frame0.t / CH, y0: 1 - (frame0.t + frame0.h) / CH };
+      for (n in wipes) { wipes[n].w = wipes[n].a.offsetWidth; var wr = wipes[n].a; wipes[n].x = 0; while (wr && !wr.classList.contains("stage")) { wipes[n].x += wr.offsetLeft; wr = wr.offsetParent; } }
+      var h = $("#hosts-title"), hb = $(".host-one");
+      beamY = small ? 0 : H / 2 - hb.offsetHeight / 2 + h.offsetHeight + H * 0.022;
+      chipW = chips.map(function (c) { return [c.offsetWidth, c.offsetHeight]; });
+      dropH = drops[1].offsetHeight;
+      flowPlan();
+    }
+    if (deskF && deskF.offsetParent) { var kp = deskF.style.transform; deskF.style.transform = "none"; tryAt = deskF.getBoundingClientRect().top + top; deskF.style.transform = kp; }
+    var lr = $("[data-log]").getBoundingClientRect(), qs = sum.getBoundingClientRect();
+    spine.top = by.story.top; spine.h = by.story.h; spine.x = ((lr.left - (small ? 20 : W * 0.045)) / W * 2 - 1) * AC;
+    spine.stop = (qs.top + top + qs.height / 2 - spine.top) / spine.h;
+    logs.forEach(function (li) { li._y = (li.getBoundingClientRect().top + top + 34 - spine.top) / spine.h; });
+    var tb = tabRow.getBoundingClientRect(); rowY = tb.top + top + tb.height / 2;
     keys = film().filter(function (k) { return by[k.sec].h > 0; });
     keys.forEach(function (k) {
-      var s = by[k.sec], pin = motion && s.el.classList.contains("pin");
+      var s = by[k.sec], pin = pinned && s.el.classList.contains("pin");
       k.at = pin ? s.top + (s.h - H) * k.p : s.top - H * 0.5 + s.h * k.p;
-      if (k.sec === "hero") k.at = 0;
-      if (k.sec === "end" && k.p === 1) k.at = s.top + s.h - H * 0.6;
+      if (k.sec === "hero") k.at = H * k.p;
+      if (k.sec === "foot") k.at = lerp(by.end.top + by.end.h - H, docH - H, k.p);
       k.row = idx[k.shape];
     });
     keys.sort(function (a, b) { return a.at - b.at; });
     force = true;
+    if (motion) wake();
   }
 
-  var FIELDS = ["x", "y", "scale", "yaw", "pitch", "hor", "water", "main", "gain", "amp", "stars", "veilx", "veily"];
-  var st = { t: 0, a: 0, b: 0, m: 0, sky: 1, flow: 1, strands: 40, tint: [0, 0, 0] };
+  var FIELDS = ["x", "y", "scale", "yaw", "pitch", "hor", "water", "main", "gain", "amp", "stars", "thick", "count", "ys"];
+  var st = { t: 0, a: 0, b: 0, m: 0, sky: 1, flow: 1, tint: [0, 0, 0], tint2: [0, 0, 0], edge: -1, soft: 0.34, sun: 0.74, pulse: 0, spark: 0, gp: new Float32Array(6), gg: new Float32Array(6), dr: [-1, 2, 0.05], mdr: [-1, 2, 0.05], tc: [0, 0, 0, 0], tc2: [0, 0, 0, 0], cx: [0, 0.05, 0], wr: [0, 0, 1, 1], day: 0, win: 0, path: 0, head: 0, closed: 0, trio: 0, lag: 1 };
   function pose(at) {
-    var i = 0;
+    var i = 0, g, c;
     while (i < keys.length - 2 && keys[i + 1].at <= at) i++;
     var a = keys[i], b = keys[i + 1], p = cl((at - a.at) / Math.max(1, b.at - a.at), 0, 1), e = p * p * (3 - 2 * p);
-    st.a = a.row; st.b = b.row; st.m = a.row === b.row ? 0 : p;
+    st.a = a.row; st.b = b.row; st.m = a.row === b.row ? 0 : p; st.lag = b.lag;
     for (var f = 0; f < FIELDS.length; f++) st[FIELDS[f]] = lerp(a[FIELDS[f]], b[FIELDS[f]], e);
-    for (var c = 0; c < 3; c++) st.tint[c] = lerp(a.tint[c], b.tint[c], e);
+    for (c = 0; c < 3; c++) st.tint[c] = lerp(a.tint[c], b.tint[c], e);
+    for (g = 0; g < 6; g++) { st.gp[g] = st.m; st.gg[g] = 1; }
+    st.dr[0] = -1; st.dr[1] = 2; st.dr[2] = 0.05; st.mdr[0] = -1; st.mdr[1] = 2;
+    st.head = st.closed = st.trio = st.spark = st.day = st.win = st.path = 0; st.pulse = -9; st.cx[2] = 0; st.tc[3] = st.tc2[3] = 0; st.edge = -1;
+    if (!pinned) { if (st.a !== idx.hero) st.gain *= at > by.tabs.top - H * 0.6 && at < by.calm2.top + by.calm2.h ? 0.5 * (1 - ss(by.tabs.top - H * 0.45, by.tabs.top - H * 0.15, at)) : at > by.end.top - H * 0.6 ? 0.45 * (1 - ss(by.end.top + by.end.h - H * 0.9, by.end.top + by.end.h - H * 0.4, at)) : 0.5; storyPose(); return; }
+    var real = y;
+    if (at < by.hosts.top) flowPose(prog("flow", at));
+    else if (at < by.say.top - H * 0.2) hostPose(prog("hosts", at));
+    else if (at < by.loop.top - H * 0.5) sayPose(prog("say", at));
+    else if (at < by.loop.top + by.loop.h + H * 0.2) loopPose(prog("loop", at));
+    else if (at > by.tabs.top - H && at < by.calm2.top + by.calm2.h + H) tabsPose(at, real);
+    else if (at > by.end.top - H * 0.6) endPose(prog("end", at));
+    storyPose(real);
+    installPose(real);
+  }
+  function tcSet(t, rgb, k) { t[0] = rgb[0]; t[1] = rgb[1]; t[2] = rgb[2]; t[3] = k; }
+  function flowPose(q) {
+    if (q < -0.3) return;
+    var w = ss(0.48, 0.58, q) * (1 - ss(0.80, 0.90, q)), g = ss(0.82, 0.92, q), on = ss(-0.3, 0, q), c = mixc(mixc([0.25, 0.62, 1], WARM, w), LEAF, g);
+    tcSet(st.tc, c, 0.8 * on * (1 - ss(1.02, 1.25, q)));
+    st.tint = mixc(st.tint, c, on * (1 - ss(1.02, 1.3, q)));
+  }
+  var HT = 0.42;
+  function hostPose(q) {
+    if (st.a === idx.weave && st.b === idx.rails) for (var g = 0; g < 6; g++) st.gp[5 - g] = ss(0.08 + g * 0.06, 0.20 + g * 0.06, q);
+    for (var k = 0; k < 6; k++) st.gg[k] = 1 + 0.9 * ss(0.50, 0.60, q) * (1 - ss(0.72, 0.84, q)) - 0.35 * ss(0.72, 0.84, q);
+    var e = trav((q - 0.60) / 0.15);
+    st.dr[1] = q < 0.60 ? lerp(1.4, HT, ss(-0.55, 0.02, q)) : lerp(HT, 1.3, e);
+    st.dr[2] = 0.02;
+    if (q > 0.58 && q < 0.8) { st.pulse = st.dr[1]; st.spark = ss(0.58, 0.62, q) * (1 - ss(0.72, 0.78, q)); }
+  }
+  function beamPx(q) {
+    var e = trav((q - 0.60) / 0.15), t = lerp(HT, 1.3, e), sc = small ? 0.744 : 1;
+    return q < 0.60 ? -1 : ((((-2.2 + 6.2 * t) * sc + (small ? -0.12 : -0.35)) / AC) + 1) / 2 * W;
+  }
+  var SW = 0.34, PRESS = 0.58;
+  function edgeAt(q) { return q < SW ? lerp(-0.08, 1.08, trav((q - 0.12) / 0.17)) : lerp(1.08, -0.08, trav((q - 0.38) / 0.13)); }
+  function sayPose(q) {
+    var on = ss(-0.35, 0, q);
+    if (q < 0.535) {
+      st.cx[0] = edgeAt(q); st.cx[1] = 0.05; st.cx[2] = 1;
+      tcSet(st.tc, WARM, 0.9 * on); tcSet(st.tc2, q < SW ? [0.25, 0.62, 1] : [0, 0, 0], q < SW ? 0.9 * on : 1);
+      st.tint2 = q < SW ? mixc(st.tint, BLUE, on) : NIGHT;
+      st.tint = WARM.slice();
+      return;
+    }
+    if (q > 1.25) jump("press", 1);
+    var m = timed("press", q >= PRESS ? 1 : 0, 640, 200), f = m <= 0 || m >= 1 ? 0 : m < 0.16 ? m / 0.16 : 1 - (m - 0.16) / 0.84;
+    if (q < 1) st.tint = mixc(NIGHT, mixc(LEAF, [0.5, 1.6, 0.9], f), Math.min(1, m * 5));
+    st.main *= 1 + 5 * f * f;
+  }
+  function loopPose(q) {
+    st.closed = 1;
+    var p = (q - 0.16) / 0.72, h = ss(0.09, 0.16, q), fill = timed("fill", q >= 0.88 ? 1 : 0, 700, 260);
+    if (q > 1.3) jump("fill", 1);
+    st.pulse = 0.75 + cl(p, 0, 1);
+    st.head = h * (1 - fill); st.spark = 0.55 * h * (1 - fill);
+    if (fill > 0) { st.cx[0] = lerp(-0.1, 1.1, outc(fill)); st.cx[1] = 0.08; st.cx[2] = 1; tcSet(st.tc, LEAF, 0.85); tcSet(st.tc2, LEAF, 0); st.tint2 = st.tint; }
+    var cross = Math.max(1 - Math.abs(q - 0.34) / 0.07, 1 - Math.abs(q - 0.70) / 0.07, 0);
+    st.gain *= 1 + 0.35 * cross;
+  }
+  function slitOpen(q) { return trav((q - 0.54) / 0.16); }
+  function dayAt(at, real) {
+    var T = by.tabs, q = prog("tabs", at);
+    if (real > T.top + T.h - H - 2) return 1;
+    return cl((q - 0.885) / 0.10, 0, 1);
+  }
+  function tabsPose(at, real) {
+    var T = by.tabs, V = by.calm2, q = prog("tabs", at), open = slitOpen(q), end = T.top + T.h - H, off = dayAt(at, real) >= 1 ? 0 : Math.max(0, real - end) / CH;
+    if (!root.classList.contains("lit") || !pinned) { if (q > (pinned ? 0.5 : 0.3)) st.gain = 0; return; }
+    st.win = q > 0.545 && off < 1 ? 1 : 0;
+    if (st.a === st.b) st.m = 0;
+    else if (st.b === idx.frame || st.b === idx.framev) { var inv = 0.5 - Math.sin(Math.asin(1 - 2 * open) / 3); for (var g = 0; g < 6; g++) st.gp[g] = inv; st.y = lerp(slitY, (R.y0 + R.y1) / 2, open) * 2 - 1; }
+    st.wr[0] = R.x0; st.wr[2] = R.x1; st.wr[1] = lerp(slitY, R.y0, open) + off; st.wr[3] = lerp(slitY, R.y1, open) + off;
+    st.day = dayAt(at, real);
+    st.path = st.win ? ss(0.10, 0.9, open) * (1 - st.day) * (1 - 0.6 * ss(0.77, 0.84, q)) : 0;
+    st.edge = 1 - (V.top + V.h - real) / CH;
+    if (st.edge > 1.05) { st.day = st.win = 0; }
+  }
+  function solo(row) { st.a = st.b = row; st.m = 0; st.lag = 0; st.yaw = st.pitch = st.thick = 0; st.scale = st.ys = st.amp = 1; st.count = 24; for (var g = 0; g < 6; g++) { st.gp[g] = 0; st.gg[g] = 1; } }
+  function storyPose(real) {
+    if (real === undefined) real = y;
+    if (real < spine.top - H || real > spine.top + spine.h) return;
+    solo(idx.spine); st.x = spine.x;
+    st.y = 1 - 2 * (spine.top - real) / CH; st.ys = spine.h * 2 / CH;
+    st.dr[0] = 0.02; st.dr[1] = headAt(real); st.dr[2] = 0.006; st.gain = 0.55;
+    if (!motion) { st.dr[1] = 0.97; return; }
+    st.pulse = st.dr[1]; st.head = 0.62; st.spark = 0.3 + 0.7 * ss(0.05, 0, Math.abs(st.dr[1] - spine.stop));
+  }
+  function headAt(real) {
+    var t = (real + H * 0.62 - spine.top) / spine.h, s = spine.stop, w = H * 0.16 / spine.h;
+    if (t <= s) return Math.min(t, 0.97);
+    if (t < s + w) return s;
+    return Math.min(0.97, s + (t - s - w) * (1 + w / Math.max(0.05, 0.9 - s - w)));
+  }
+  function installPose(real) {
+    var I = by.install;
+    if (real < I.top - H || real > I.top + I.h) return;
+    solo(idx.three); st.x = 0;
+    var k = osAt(), run = timed("run", tw.run ? tw.run.g : 1, 650, 1);
+    st.trio = 1; st.y = 1 - 2 * (rowY - real) / CH; st.scale = 1; st.gain = 0.10;
+    for (var g = 0; g < 6; g++) { var n = Math.floor(g / 2); st.gg[g] = 0.16 + 0.84 * timed("os" + n, k === n ? 1 : 0, 420); }
+    st.dr[1] = 0.2 + 0.8 * ss(H * 1.05, H * 0.6, rowY - real); st.dr[2] = 0.1;
+    if (run > 0 && run < 1) { st.pulse = lerp(0.15, 0.95, outc(run)); st.spark = 0.25 * Math.sin(Math.PI * run); }
+  }
+  var osBtn = $$(".os-tabs button");
+  function osAt() { var s = osBtn; for (var i = 0; i < s.length; i++) if (s[i].getAttribute("aria-selected") === "true") return i; return 0; }
+  function endPose(q) {
+    if (st.a !== idx.boat && st.b !== idx.boat) return;
+    var d = cl((q - 0.08) / 0.40, 0, 1), l = cl((q - 0.48) / 0.12, 0, 1), sail = timed("sail", q > 0.60 ? 1 : 0, 9000, 900);
+    if (st.a !== idx.boat || st.b !== idx.boat) st.gain = 0;
+    st.dr[0] = -1; st.dr[1] = d < 1 ? lerp(-0.02, lampT - 0.012, d) : lerp(lampT - 0.012, 1.02, l); st.dr[2] = 0.006;
+    if (q < 0.03) st.gain = 0;
+    if (d > 0 && l < 1) { st.pulse = st.dr[1]; st.spark = 0.45 * (1 - l); }
+    var s = 1 - Math.pow(1 - sail, 2);
+    st.x += (0.05 * s + 0.02 * ss(0.6, 1, q)) * AC * (small ? 0.4 : 1); st.scale *= 1 - 0.05 * s;
   }
 
+  function flag(el, name, on) { on = !!on; if (el["_" + name] !== on) { el["_" + name] = on; el.classList.toggle(name, on); } }
+  function put(el, css, op) { if (el._t !== css) { el._t = css; el.style.transform = css; } if (op !== undefined) { op = op.toFixed(3); if (el._o !== op) { el._o = op; el.style.opacity = op; } } }
   function step(p, at) {
     if (at === p.at) return;
     p.at = at;
@@ -155,76 +455,232 @@
       var s = +el.getAttribute("data-s");
       el.classList.toggle("on", s === at);
       el.classList.toggle("past", s < at);
-      if (p.name === "loop" && el.classList.contains("card")) el.classList.toggle("keep", s === at || at === 1 && s === 0 || at === 2 && s === 0 || at === 3 && s === 2);
     });
   }
+  function pick(p, q) {
+    if (q < -0.10) return -1;
+    var n = 0;
+    while (n < p.cuts.length && q >= p.cuts[n] - (p.at > n ? 0.012 : 0)) n++;
+    return n;
+  }
+  function wipe(name, from, to) {
+    var w = wipes[name], a = cl(from - w.x, 0, w.w), b = cl(to - w.x, 0, w.w);
+    if (b - a < 1) { put(w.a, "translate3d(0,0,0)", 0); return; }
+    var x = a > 0 ? a : b - w.w;
+    put(w.a, "translate3d(" + x.toFixed(1) + "px,0,0)", 1);
+    put(w.b, "translate3d(" + (-x).toFixed(1) + "px,0,0)");
+  }
   function scenes(at) {
+    at0 = at;
+    var E = by.end, V = by.calm2, T = by.tabs, real = y, h = at / H;
+    shade.style.opacity = lerp(small ? 0.55 : W < 1100 ? 0.45 : 0, 1, ss(0.03, 0.17, h)).toFixed(3);
+    if (motion && h < 0.3) put(mirror, "translate3d(0," + (real * 1.62).toFixed(1) + "px,0) scaleY(" + (-0.62).toFixed(3) + ")", (1 - cl(h / 0.12, 0, 1)));
+    var dock = at > Math.min(linkB - H + 104, docH - H - 3), low = at < H * 0.6, away = drawn && at > E.top - H * 0.3 && at < E.top + E.h - H * 0.35;
+    var day = at > V.top - H * 0.5 && at < V.top + V.h - H * 0.6, text = !pinned || at > by.calm1.top - H * 0.45 && at < by.try.top - H * 0.5 || at > by.inside.top - H * 0.6;
+    var wharf = !low && !dock && !day && !away && text;
+    flag(body, "ship", away);
+    flag(body, "wharf", wharf);
+    flag(body, "still", day && small);
+    flag(body, "boat-top", low || dock || wharf);
+    var islit = root.classList.contains("lit"), bright = pinned && islit ? dayAt(at, real) >= 0.5 && real > T.top : real > (pinned ? T.top + (T.h - H) * 0.46 : V.top - 60);
+    flag(body, "dawn", bright && real < V.top + V.h - H * 0.34);
+    if (!motion) return;
+    storyScene(real);
+    tryScene(real);
+    if (!pinned) return;
     for (var i = 0; i < pins.length; i++) {
-      if (!pins[i].sec.h) continue;
-      var p = pins[i], q = (at - p.sec.top) / Math.max(1, p.sec.h - H);
-      if (q < -0.7 || q > 1.7) { if (p.near) { p.near = false; if (p.n) step(p, q < 0 ? -1 : p.n - 1); } continue; }
-      p.near = true;
-      if (p.n) step(p, q < -0.12 ? -1 : Math.floor(cl(q, 0, 0.9999) * p.n));
+      var p = pins[i];
+      if (!p.sec.h) continue;
+      var q = (at - p.sec.top) / Math.max(1, p.sec.h - H);
+      if (q < -1.2 || q > 2.2) { if (p.near === false) continue; p.near = false; q = q < 0 ? -1.2 : 2.2; } else p.near = true;
+      if (p.cuts) step(p, pick(p, q));
       if (p.name === "hosts") hostScene(p, q);
-      else if (p.name === "flow") glassScene(q);
-      else if (p.name === "tabs") chipScene(q);
+      else if (p.name === "flow") flowScene(p, q);
+      else if (p.name === "say") sayScene(p, q);
+      else if (p.name === "loop") loopScene(p, q);
+      else if (p.name === "tabs") chipScene(p, q);
+      else if (p.name === "board") boardScene(p, q);
+      else if (p.name === "end") { flag(p.el, "lit", q > -0.72); }
     }
   }
   function hostScene(p, q) {
-    var lit = q > 0.42;
-    if (lit !== p.lit) { p.lit = lit; p.el.classList.toggle("lit", lit); }
-    for (var i = 0; i < hosts.length; i++) {
-      var g = 2.5 - i, go = ss(0.12 + i * 0.05, 0.62 + i * 0.05, q), sc = small ? 0.8 : 1;
-      var bend = ss(0.35, 0.85, go), x = lerp(W * 0.034 + 4, W * (small ? 0.5 : 0.36), go), yy = -g * 0.23 * sc * H * 0.5 * (1 - bend);
-      hosts[i].style.transform = "translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px,0)";
-      hosts[i].style.opacity = (ss(-0.5, -0.1, q) * (1 - ss(0.30, 0.55, go))).toFixed(3);
+    flag(p.el, "lit", q > 0.72 && q < 1.05);
+    for (var i = 0; i < hostList.length; i++) {
+      var sc = small ? 0.744 : 1, g = 2.5 - i, k = ss(0.14 + i * 0.06, 0.20 + i * 0.06, q), pull = ss(0.50, 0.62, q);
+      put(hostList[i], "translate3d(" + (W * 0.034 + 4).toFixed(1) + "px," + ((small ? H * 0.35 : beamY) - g * 0.23 * sc * CH * 0.5).toFixed(1) + "px,0)", (0.28 + 0.72 * k) * (small ? 1 - ss(0.50, 0.60, q) : 1 - 0.42 * ss(0.66, 0.85, q)));
     }
+    wipe("hosts", -1e5, q >= 0.76 ? 1e5 : beamPx(q));
   }
-  function glassScene(q) {
-    var up = 1 - ss(-0.75, 0.03, q), down = ss(0.93, 1.25, q);
-    glass.style.transform = "translate3d(0," + (up * H * 0.75 + down * H * 0.12).toFixed(1) + "px,0) scale(" + (1 - up * 0.12 - down * 0.06).toFixed(4) + ")";
+  var AT = [[0, 0.10], [0.22, 0.30], [0.41, 0.49], [0.59, 0.685], [0.765, 0.88], [0.94, 1.01]];
+  function flowScene(p, q) {
+    var c = cl(q, 0, 1), i = 0, m = 0, k;
+    while (i < 5 && c >= AT[i + 1][0]) i++;
+    if (i < 5 && c > AT[i][1]) m = trav((c - AT[i][1]) / (AT[i + 1][0] - AT[i][1]));
+    var a = stops[i], b = stops[Math.min(5, i + 1)], hold = cl((c - AT[i][0]) / (AT[i][1] - AT[i][0]), 0, 1);
+    var push = 1 + 0.015 * lerp(hold, 0, m), s = Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), m)) * push * (1 - (i > 0 && !small ? 0.10 : 0) * Math.sin(Math.PI * m));
+    var fx = lerp(a[0], b[0], m), fy = lerp(a[1], b[1], m), sx = lerp(a[3], b[3], m), sy0 = lerp(a[4], b[4], m) + (1 - ss(-0.42, 0, q)) * H * 0.30;
+    for (k = 0; k < figs.length; k++) {
+      var me = k < 3 ? [k ? k : 0, k ? k : 2] : [k, k], near = i >= me[0] && i <= me[1] ? (i === me[1] ? 1 - m : 1) : i + 1 === me[0] ? m : 0, o;
+      if (small) o = k === 0 ? (i === 0 ? 1 : i === 1 ? 1 - m : 0) : near; else if (k < 3) o = i < 2 ? 1 : i === 2 ? 1 - 0.7 * m : i === 3 ? 0.3 - 0.3 * m : 0; else o = (0.3 + 0.7 * near) * (k < 5 ? 1 - ss(0.93, 1, q) : 1);
+      put(figs[k], "translate3d(" + (sx + (plane[k][0] - fx) * s).toFixed(2) + "px," + (sy0 + (plane[k][1] - fy) * s).toFixed(2) + "px,0) scale(" + s.toFixed(4) + ")", o);
+    }
+    put(veil, "translateZ(0)", ss(0.11, 0.20, q) * (1 - ss(1.0, 1.06, Math.max(q, (y - p.sec.top) / Math.max(1, p.sec.h - H)))));
+    put(wholeT, "none", ss(-0.5, -0.2, q) * (1 - ss(0.09, 0.135, q)));
+    flag(p.el, "a1", q > 0.575); flag(p.el, "a2", q > 0.61); flag(p.el, "a3", q > 0.645);
+    flag(p.el, "c1", q > 0.765); flag(p.el, "c2", q > 0.788); flag(p.el, "c4", q > 0.845);
   }
-  function chipScene(q) {
-    var inn = ss(-0.7, 0, q), out = ss(0.22, 0.56, q);
+  function sayScene(p, q) {
+    var x = edgeAt(q) * W, one1 = q < SW;
+    wipe("say0", one1 ? x : 1e5, 1e5);
+    wipe("say1", -1e5, x);
+    wipe("say2", one1 ? 1e5 : x, 1e5);
+    flag(p.el, "done", q >= PRESS);
+    put(edge, "translate3d(" + x.toFixed(1) + "px,0,0)", x > -W * 0.07 && x < W * 1.07 ? 1 : 0);
+  }
+  function loopScene(p, q) {
+    flag(p.el, "press", q > 0.335); flag(p.el, "k1", q > 0.385); flag(p.el, "k2", q > 0.50); flag(p.el, "k3", q > 0.58);
+    flag(p.el, "sure", q > 0.80); flag(p.el, "fin", q > 0.88);
+  }
+  function tryScene(real) {
+    if (!deskF || W < 1000) return;
+    if (tryAt === undefined) return;
+    var v = (real + H - tryAt) / H;
+    if (v < -0.3 || v > 2.6) return;
+    var e = ss(0, 0.62, v);
+    put(deskF, e >= 1 ? "none" : "scale(" + (0.92 + 0.08 * e).toFixed(4) + ")");
+    flag(by.try.el, "power", v > 0.42);
+    flag(by.try.el, "dim", v > 1.62);
+  }
+  function chipScene(p, q) {
+    var inn = ss(-0.75, -0.02, q), sl = H * (1 - slitHor), mid = small ? 0.36 : 0.44, wL = frame0.w;
     for (var i = 0; i < chips.length; i++) {
-      var s = seat[i], d = ss(i * 0.02, 0.6 + i * 0.028, out), r = (1.5 - 0.5 * inn) * (1 - d);
-      chips[i].style.transform = "translate(-50%,-50%) translate3d(" + (s[0] * r * W * (small ? 0.4 : 0.44)).toFixed(1) + "px," + (s[1] * r * H * 0.42).toFixed(1) + "px,0) rotate(" + (s[2] * (1 - d)).toFixed(2) + "deg) scale(" + (1 - d * 0.6).toFixed(3) + ")";
-      chips[i].style.opacity = (inn * (1 - ss(0.72, 1, d))).toFixed(3);
+      var s = seat[i], d = trav((q - 0.27 - i * 0.0075) / 0.085), r = 1.5 - 0.5 * inn, slot = (i * 5 % 14 - 6.5) / 14;
+      var x = lerp(s[0] * r * W * mid, slot * wL, d), yy = lerp(s[1] * H * 0.5 + H * 0.5 - q * H * 0.05 * (i % 3), sl, d) - H * 0.5;
+      var kx = lerp(1, wL / 14 / Math.max(1, chipW[i][0]), d), ky = lerp(1, 0.05, d);
+      put(chips[i], "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px,0) rotate(" + (s[2] * (1 - d)).toFixed(2) + "deg) scale(" + kx.toFixed(3) + "," + ky.toFixed(3) + ")", inn * (1 - ss(0.985, 1, d) * ss(0.44, 0.455, q)));
     }
+    var sq = trav((q - 0.33) / 0.115);
+    put(many, "translate3d(0," + ((sl - H * 0.5) * sq).toFixed(1) + "px,0) scaleY(" + (1 - 0.985 * sq).toFixed(4) + ")", sq >= 1 ? 0 : 1);
+    var rise = outc((q - 0.825) / 0.06), room = H - frame0.t - frame0.h;
+    put(drops[0], "translate3d(0," + (frame0.h * 0.27).toFixed(1) + "px,0)", ss(0.655, 0.70, q) * (1 - ss(0.755, 0.79, q)));
+    put(drops[1], "translate3d(0," + lerp(-dropH, Math.max(2, (room - 92 - dropH) * 0.5), rise).toFixed(1) + "px,0)", rise > 0 ? 1 : 0);
+    var ap = ss(0.775, 0.85, q);
+    put(shot, "scale(" + (1.04 - 0.04 * ap).toFixed(4) + ")", ap);
+    flag(p.el, "shot", q > 0.875);
+    flag(p.el, "day", dayAt(at0, y) >= 0.3);
+  }
+  function boardScene(p, q) {
+    var v = cl(q, 0, 0.9999) / 0.32, k = Math.min(2, Math.floor(v)), f = cl((v - k) / 0.75, 0, 1), up = ss(0, 0.15, f) * (1 - ss(0.88, 1, f)), c = trav((f - 0.08) / 0.84);
+    var x = (k + c) * colW, dir = Math.sin(Math.PI * cl(c, 0, 1));
+    put(mover, "translate3d(" + x.toFixed(1) + "px," + (-14 * up - 22 * dir).toFixed(1) + "px,0) rotate(" + (1.6 * dir).toFixed(2) + "deg) scale(" + (1 + 0.02 * up).toFixed(4) + ")");
+    flag(mover, "held", up > 0.3);
+    var over = q <= 0 ? 0 : c > 0.45 ? k + 1 : k, left = q <= 0 ? 0 : c > 0.62 ? k + 1 : k;
+    cols.forEach(function (el, n) { flag(el, "has", n === over || n === left && left !== over && c < 0.62); flag(el, "in", n === left); });
+    if (small) put(track, "translate3d(" + (-x).toFixed(1) + "px,0,0)");
+  }
+  function storyScene(real) {
+    var s = by.story;
+    if (real < s.top - H * 1.2 || real > s.top + s.h + H * 0.2) { if (real > s.top) logs.forEach(function (li) { flag(li, "in", true); }); return; }
+    var hd = headAt(real);
+    flag(sum, "said", hd >= spine.stop - 0.004);
+    logs.forEach(function (li) { flag(li, "in", hd >= Math.min(0.96, li._y)); });
+  }
+  function unpin() {
+    figs.concat([one, shot, many, mover, track, veil, edge, wholeT], drops, chips, hostList).forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el._t = el._o = null; });
+    for (var n in wipes) [wipes[n].a, wipes[n].b].forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el._t = el._o = null; });
   }
 
-  var last = 0, clock = 0, quiet = 0, force = true, intro = motion ? 0 : 1, odd = false, shown = -1e9, drawn = false;
+  var last = 0, clock = 0, quiet = 0, force = true, intro = motion ? 0 : 1, shown = -1e9, drawn = false, raf = 0, speed = 1, blurred = false, since = 0, waiting = 0, busy = false, parked = false, lastV = y;
+  function wake() {
+    quiet = 0;
+    if (raf) return;
+    last = 0;
+    flag(root, "idle", false);
+    raf = requestAnimationFrame(frame);
+  }
+  function ignite() {
+    if (intro >= 1 || sy > H * 0.5) return;
+    var s = intro * 2.4, l = outc((s - 0.05) / 0.85), k = cl((s - 0.45) / 1.0, 0, 1), o = 0.5 + (-0.72 * AC) / 7;
+    st.a = st.b = idx.hero; st.m = 0;
+    for (var g = 0; g < 6; g++) st.gp[g] = 0;
+    st.mdr[0] = o - 0.55 * l; st.mdr[1] = o + 0.75 * l; st.mdr[2] = 0.012 + 0.05 * l;
+    st.main *= 1 + 1.6 * (1 - ss(0.2, 1.2, s)) * ss(0, 0.1, s);
+    st.dr[0] = -1; st.dr[1] = lerp(0.02, 1.15, outc(k)); st.dr[2] = 0.16;
+    st.gain *= ss(0.4, 0.9, s);
+    if (s > 1.45) { st.pulse = lerp(0, 1.1, (s - 1.45) / 0.9); st.spark = 0.5 * Math.sin(Math.PI * cl((s - 1.45) / 0.95, 0, 1)); }
+    st.stars *= ss(0.6, 1.8, s);
+  }
+  function paint() {
+    pose(sy);
+    ignite();
+    st.t = clock + 20;
+    if (light.draw(st)) { if (!drawn) { drawn = true; root.classList.add("drawn"); if (!light.gov.held) root.classList.add("lit"); force = true; } return true; }
+    return false;
+  }
   function frame(now) {
-    requestAnimationFrame(frame);
-    var ms = last ? now - last : 16.7, dt = Math.min(ms, 50) / 1000;
+    raf = 0;
+    var ms = last ? now - last : 16.7, dt = Math.min(ms, 50) / 1000, fresh = !last;
     last = now;
     y = window.scrollY;
+    bar();
     var far = y - sy;
-    sy = Math.abs(far) > H * 2.5 ? y : Math.abs(far) < 0.3 ? y : sy + far * (1 - Math.exp(-11 * dt));
+    sy = Math.abs(far) > H * 2.5 ? y : Math.abs(far) < 0.3 ? y : sy + far * (1 - Math.exp(-(14 + 34 * Math.min(1, Math.abs(far) / H)) * dt));
+    var live = advance(ms), sp = fresh ? 0 : Math.abs(y - lastV) / Math.max(8, ms) * 1000 / H;
+    lastV = y;
+    if (pinned) flag(root, "fast", sp > 2.5 || root._fast && sp > 1.2);
     var moving = sy !== shown || force;
     quiet = moving ? 0 : quiet + ms;
-    if (moving) { scenes(sy); shown = sy; force = false; }
-    if (!light) return;
-    clock += dt;
-    odd = !odd;
-    if (quiet > 500 && intro >= 1 && odd) return;
-    if (quiet < 400 && intro >= 1) light.pace(ms);
-    pose(sy);
-    if (intro < 1 && drawn) intro = Math.min(1, intro + dt / 2.4);
-    if (intro < 1 && sy < H * 0.5) { var e = 1 - Math.pow(1 - intro, 3); st.a = idx.main; st.b = idx.hero; st.m = e; st.gain *= 0.25 + 0.75 * e; }
-    st.t = clock + 20;
-    st.strands = small ? 28 : 40;
-    if (light.draw(st) && !drawn) { drawn = true; root.classList.add("lit"); }
+    if (moving) { force = false; scenes(sy); shown = sy; }
+    var goal = blurred && quiet > 300 ? 0 : quiet > 17000 ? 0 : 1;
+    speed += (goal - speed) * (1 - Math.exp(-(goal ? 6 : 1.6) * dt));
+    if (goal && speed > 0.99) speed = 1;
+    clock += dt * speed;
+    var rest = quiet > 500 && intro >= 1, done = !light ? quiet > 500 : rest && !goal && speed < 0.02;
+    if (light) {
+      if (!drawn) { if (!fresh) light.gov.base(ms); }
+      else if (!light.gov.held && !fresh && busy && quiet < 400 && intro >= 1) light.pace(ms);
+      busy = quiet < 400;
+      if (light.pending()) { waiting += ms; if (quiet > 160 || waiting > 900) { light.fit(); waiting = 0; } } else waiting = 0;
+      if (light.gov.held) {
+        root.classList.remove("lit");
+        if (moving) parked = false;
+        if (quiet > 200 && !parked) { parked = true; paint(); }
+        done = quiet > 600 && parked;
+      } else {
+        since += ms;
+        if (!rest || live || since >= (quiet > 3000 ? 48 : 30)) { since = 0; if (intro < 1 && drawn) intro = Math.min(1, intro + dt / 2.4); paint(); }
+      }
+    }
+    if (done) { flag(root, "idle", true); return; }
+    raf = requestAnimationFrame(frame);
   }
   function still() {
     y = sy = window.scrollY;
+    bar();
+    scenes(sy);
     if (!light) return;
-    pose(sy); st.t = 20; st.strands = small ? 28 : 40;
-    if (!light.draw(st)) setTimeout(still, 60);
+    clock = 0;
+    if (!paint()) setTimeout(still, 80);
   }
 
-  var lw = 0, lh = 0, rt = 0;
+  var lastY = y;
+  function bar() {
+    var v = y, d = v - lastY;
+    if (Math.abs(d) < 6 && v > 80) return;
+    lastY = v;
+    flag(root, "hud-off", d > 0 && v > 80 && !root.classList.contains("menu-open"));
+  }
+  window.addEventListener("scroll", function () { if (motion) wake(); else requestAnimationFrame(still); }, { passive: true });
+  window.addEventListener("blur", function () { blurred = true; });
+  window.addEventListener("focus", function () { blurred = false; if (motion) wake(); });
+  document.addEventListener("visibilitychange", function () { if (light) light.gov.skip(); if (!document.hidden && motion) { last = 0; wake(); } });
+  window.addEventListener("click", function (e) {
+    if (!body.classList.contains("boat-top") && e.detail && !e.target.closest("a,button,input,summary,label,[role=application]") && e.target.matches("p,span,b,small,h1,h2,h3,li,dt,dd,td,th,code,time,article,img,figure,blockquote,footer,em,i")) e.preventDefault();
+  }, true);
+
+  var lw = 0, lh = 0, rt = 0, ran = 0;
   function resized() {
+    ran = performance.now();
     var w = root.clientWidth, h = window.innerHeight;
     if (w === lw && Math.abs(h - lh) < 160) return;
     lw = w; lh = h;
@@ -232,7 +688,20 @@
     if (light) light.fit();
     if (!motion) still();
   }
-  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resized, 120); });
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resized, Math.max(0, 100 - (performance.now() - ran))); });
+  if (motion) {
+    var tall = window.matchMedia("(min-height:520px)");
+    var onTall = function () {
+      pinned = tall.matches;
+      root.classList.toggle("pinned", pinned);
+      if (!pinned) unpin();
+      lw = root.clientWidth; lh = window.innerHeight;
+      measure();
+      if (light) light.fit();
+    };
+    if (tall.addEventListener) tall.addEventListener("change", onTall); else tall.addListener(onTall);
+    if (tall.matches !== pinned) { pinned = tall.matches; root.classList.toggle("pinned", pinned); }
+  }
   if ("ResizeObserver" in window) {
     var mt = 0;
     new ResizeObserver(function () { clearTimeout(mt); mt = setTimeout(function () { if (Math.abs(root.scrollHeight - docH) > 2) measure(); }, 160); }).observe(document.body);
@@ -242,22 +711,27 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
   if (motion) {
+    if (deskF) {
+      var off = document.createElement("div"), glow = document.createElement("div");
+      off.className = "desk-off"; glow.className = "desk-glow";
+      deskF.appendChild(off); deskF.parentElement.appendChild(glow);
+      $$(".dock .dk").forEach(function (d, i) { d.style.transitionDelay = (0.12 + i * 0.04).toFixed(2) + "s"; });
+      setTimeout(function () { measure(); }, 0);
+    }
     pins.forEach(function (p) { p.near = true; });
-    $$(".agent-more .big,.facts div,.try-head>*,.versus tr,.after,.inside-head>*,.story blockquote p,.story footer,.faq-side,.s-inst .sec-head>*,.os-tabs,.end .cta").forEach(function (el) { el.classList.add("up"); });
-    $$(".facts div").forEach(function (el, i) { el.style.setProperty("--dl", (i % 3) * 0.08 + "s"); });
+    $$(".facts div").forEach(function (el, i) { el.classList.add("up"); el.style.setProperty("--dl", (i < 3 ? i : i - 3) * 0.06 + "s"); });
+    $$(".versus tr").forEach(function (el, i) { el.style.setProperty("--dl", i * 0.07 + "s"); });
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -12% 0px" });
-    $$(".up,[data-log] li,.end").forEach(function (el) { io.observe(el); });
-    var fo = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("on", e.isIntersecting); }); }, { rootMargin: "-49% 0px -49% 0px" });
-    var low = 0, bo = new IntersectionObserver(function (es) { es.forEach(function (e) { low += e.isIntersecting ? 1 : e.target._in ? -1 : 0; e.target._in = e.isIntersecting; }); document.body.classList.toggle("boat-low", low > 0); });
-    $$(".s-try,.s-inst,.s-faq").forEach(function (el) { bo.observe(el); });
-    $$("[data-feat] li").forEach(function (el) { fo.observe(el); });
-    $$(".shots img").forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
+    $$(".up,.versus table").forEach(function (el) { io.observe(el); });
+    var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io2.unobserve(e.target); } }); }, { threshold: 0.45 });
+    $$(".ft .ui").concat(words).forEach(function (el) { io2.observe(el); });
+    $$(".os-tabs button").forEach(function (b) { b.addEventListener("click", function () { if (tw.run) { tw.run.v = 0; tw.run.g = 1; } wake(); }); });
+    $$(".crop-list img,.crop-diff img,.win-shot img,.one img").forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
     var begin = function () { root.classList.add("go"); };
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('800 100px "Archivo"'), new Promise(function (r) { setTimeout(r, 900); })]).then(begin, begin); else begin();
-    requestAnimationFrame(frame);
+    wake();
   } else {
-    window.addEventListener("scroll", function () { if (light) requestAnimationFrame(still); }, { passive: true });
     still();
   }
-  window.pyState = function () { return { keys: keys, st: st, q: light && light.quality() }; };
+  window.pyState = function () { return { keys: keys, st: st, tw: tw, q: light && light.quality(), quiet: quiet, speed: speed, run: !!raf, intro: intro }; };
 })();
