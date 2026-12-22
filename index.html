@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PullYard: free native pull request app for Mac, Windows and Linux</title>
+<meta name="description" content="Free, open-source desktop app for reviewing GitHub, GitLab and Bitbucket pull requests outside the browser. Native diff viewer, merge checklist, stacked PRs, and Fix with agent via Claude Code.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0f">
+<meta property="og:title" content="PullYard: pull requests, out of the browser">
+<meta property="og:description" content="A free native app for reviewing pull requests on macOS, Windows and Linux. Read the diff, hand review feedback to Claude Code, merge when checks pass.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PullYard">
+<meta property="og:url" content="https://pullyard.app/">
+<meta property="og:image" content="https://pullyard.app/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PullYard: pull requests, out of the browser. A native app for code review with Fix with agent, on macOS, Windows and Linux">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pullyard.app/img/og-card.jpg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="canonical" href="https://pullyard.app/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pullyard.app/#organization",
+      "name": "PullYard",
+      "url": "https://pullyard.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://pullyard.app/icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "sameAs": [
+        "https://github.com/pullyard"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pullyard.app/#website",
+      "url": "https://pullyard.app/",
+      "name": "PullYard",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://pullyard.app/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://pullyard.app/#software",
+      "name": "PullYard",
+      "alternateName": "Shipyard",
+      "url": "https://pullyard.app/",
+      "description": "A free, open-source desktop app for reviewing GitHub, GitLab and Bitbucket pull requests outside the browser, native on macOS, Windows and Linux. Read the diff, hand review comments or failing CI logs to the Claude Code CLI with Fix with agent, then merge.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS 14+, Windows 10 1809+, Windows 11, Linux (x86_64, ARM64)",
+      "softwareVersion": "2.15.0",
+      "datePublished": "2026-10-13",
+      "dateModified": "2026-12-14",
+      "image": "https://pullyard.app/icon-512.png",
+      "screenshot": "https://pullyard.app/img/og-card.jpg",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "author": {
+        "@id": "https://pullyard.app/#organization"
+      },
+      "publisher": {
+        "@id": "https://pullyard.app/#organization"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "downloadUrl": "https://github.com/pullyard/pullyard/releases/latest",
+      "releaseNotes": "https://pullyard.app/changelog.html",
+      "codeRepository": "https://github.com/pullyard/pullyard",
+      "sameAs": [
+        "https://github.com/pullyard/pullyard"
+      ],
+      "softwareRequirements": "Optional: Claude Code CLI, GitHub CLI",
+      "keywords": "pull request review app, GitHub Desktop alternative, GitHub pull request client for Linux, GitLab merge request desktop app, stacked pull requests, Claude Code",
+      "featureList": [
+        "Review inbox that refreshes every 30 seconds",
+        "Menu bar badge on macOS, tray icon on Windows",
+        "Native diff viewer with pinned file headers",
+        "Comment, approve, request changes and merge",
+        "Merge checklist with code owners and required checks",
+        "Changes since your last review",
+        "Stacked pull requests with local notes",
+        "Command palette",
+        "Fix with agent via the Claude Code CLI",
+        "Fix failing CI logs with an agent",
+        "Local MCP server with pull request context",
+        "GitHub, GitHub Enterprise, GitLab and Bitbucket Cloud review"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is PullYard a GitHub Desktop alternative?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For pull requests, yes. GitHub Desktop is for local git work: commits, branches and pushes. PullYard is for review: diffs, comments, approvals and merging, without the browser. Most people use both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with GitLab, Bitbucket and Gitea?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. GitLab merge requests and Bitbucket Cloud pull requests open in the full review view: conversation, inline comments, approvals, pipelines and files. Gitea and Forgejo show your review requests and your own pull requests, and open in the browser for review. GitHub and GitHub Enterprise Server get every feature."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this an official GitHub or Anthropic app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. PullYard is an independent open-source project. It uses the public GitHub API and runs the official Claude Code CLI, which you install yourself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All the GitHub features work without it. The agent workspace and Fix with agent turn on once the CLI is installed and signed in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does my data go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From your computer straight to api.github.com. Your token is stored in the macOS Keychain, Windows Credential Manager or the Secret Service keyring on Linux. The PullYard app has no backend and no analytics. This website counts page views with cookieless Umami."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I review pull requests without opening github.com?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. PullYard is a free desktop app that puts your review requests and your own pull requests in one inbox that refreshes every 30 seconds. You read diffs in a native viewer, leave inline comments, approve, request changes and merge, without a browser tab. It runs on macOS, Windows and Linux."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a GitHub pull request app for Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. PullYard has a native GTK 4 build for Linux on x86_64 and ARM64, shipped as a .deb package, a Flatpak and a tarball. It reviews GitHub and GitHub Enterprise pull requests, and GitLab and Bitbucket Cloud ones too. GitHub Desktop has no official Linux build."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I fix pull request review comments with Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the pull request in PullYard, click Fix with agent and press Launch. The unresolved review comments go to the official Claude Code CLI, which you install yourself, on the pull request's branch. You approve tool calls, read a diff for each edit, then push and re-request review."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does PullYard commit or push code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only through the agent, when you ask for it. PullYard covers the review side: diffs, comments, approvals, checks and merging. It has no staging area or commit editor for your own local changes, so use it next to GitHub Desktop, GitKraken, Tower or the git command line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does PullYard support stacked pull requests?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer that stay on your machine. It does not create or restack branches."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Claude Code see when it fixes a pull request?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PullYard runs a small local MCP server. Through it, Claude Code can read the open pull request, its review threads, its checks and its changed files, and add notes to your stack. Nothing passes through a PullYard server, because there isn't one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is PullYard free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. PullYard is free and open source under the MIT license, with no paid tier and no account. The app has no backend and no analytics, and talks to GitHub, GitLab or Bitbucket directly. Your token stays in the system keychain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does sign-in to Claude work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PullYard never sees your Claude credentials. It runs claude auth login, which opens the official sign-in page in your browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PullYard checks GitHub for a new release every 6 hours; you can turn that off in Settings. On macOS, choose PullYard → Check for Updates… at any time. The Windows installer build and the Linux tarball update themselves the same way. The portable build, the .deb and the Flatpak open the release page."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/desk.css">
+<link rel="stylesheet" href="site/yard.css">
+<link rel="stylesheet" href="site/v9.css">
+<script>
+(function(){
+  var root=document.documentElement;
+  root.className=root.className.replace("no-js","")+" js";
+  var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!rm)root.className+=" motion";
+  var uad=navigator.userAgentData, ua=navigator.userAgent||"";
+  var hint=((uad&&uad.platform)||"")+" "+(navigator.platform||"")+" "+ua;
+  var os=/android|cros|chrome ?os/i.test(hint)?"other":/iphone|ipad|ipod/i.test(hint)||(/mac/i.test(hint)&&navigator.maxTouchPoints>1)?"other":/mac/i.test(hint)?"mac":/windows|win32|win64/i.test(hint)?"windows":/linux|x11|bsd/i.test(hint)?"linux":"other";
+  root.setAttribute("data-os",os);
+})();
+</script>
+<script defer src="site/desk.js"></script>
+<script defer src="site/yard.js"></script>
+<script defer src="site/v9gl.js"></script>
+<script defer src="site/v9shapes.js"></script>
+<script defer src="site/v9.js"></script>
+</head>
+<body class="v2 v9">
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.24-2.54 1.26-2.6-.03-.01-2.42-.93-2.47-3.71zM14.08 5.85c.64-.78 1.07-1.85.95-2.93-.92.04-2.04.61-2.7 1.39-.59.69-1.11 1.79-.97 2.85 1.03.08 2.07-.52 2.72-1.31z"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.6 10.4 4.6v7H3zM11.4 4.4 21 3v8.6h-9.6zM3 12.4h7.4v7.1L3 18.4zM11.4 12.4H21V21l-9.6-1.4z"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></g></symbol>
+  <symbol id="i-pizza" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 8.6 12 21l6.8-12.4"/><path d="M3.6 6.4C9 3.4 15 3.4 20.4 6.4" stroke-width="3"/><circle cx="10.2" cy="11" r="1.3" fill="currentColor"/><circle cx="14.2" cy="12.4" r="1.2" fill="currentColor"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="a-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="a-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-review" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-updown" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="a-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="a-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+  <symbol id="a-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="a-agent" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 10 3 2-3 2M12 15h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></g></symbol>
+  <symbol id="a-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="a-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1.3-3.6 4.2-5.3 7.5-5.3s6.2 1.7 7.5 5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="a-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.6 7.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="a-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v3h6v-3" stroke-linecap="round"/></g></symbol>
+  <symbol id="a-stack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5"/></g></symbol>
+  <symbol id="a-repo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17H8a2 2 0 0 1-2-2z"/><path d="M6 17h12"/></g></symbol>
+  <symbol id="a-board" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/></g></symbol>
+  <symbol id="a-sort" viewBox="0 0 24 24"><path d="M8 20V5M4.5 8.5 8 5l3.5 3.5M16 4v15M12.5 15.5 16 19l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="a-pr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M7 8.2v7.6M17 15.8V9a3 3 0 0 0-3-3h-3"/><path d="m12.5 4 -2 2 2 2" stroke-linejoin="round"/></g></symbol>
+  <symbol id="a-comment" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="a-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h6.5M15.5 12H22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="a-checks" viewBox="0 0 24 24"><path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h9M11 12.5h9M11 18.5h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-file" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 13h6M9 16.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="a-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#0b0c0f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+  <symbol id="a-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="#0b0c0f" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </g>
+</svg>
+
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<header class="hud">
+  <a class="hud-brand" href="#main" aria-label="PullYard home"><img src="icon.svg" width="24" height="24" alt=""><span>PullYard</span></a>
+  <nav class="hud-nav" aria-label="Primary"><ul><li><a href="#product">Product</a></li><li><a href="#agent">Agent</a></li><li><a href="#try">Try it</a></li><li><a href="#inside">Features</a></li><li><a href="#faq">Questions</a></li><li><a href="https://pullyard.app/changelog.html">Changelog</a></li></ul></nav>
+  <div class="hud-end"><a class="hud-gh" href="https://github.com/pullyard/pullyard" data-repo aria-label="PullYard on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-stars hidden></span></a><a class="pill pill-sm" href="#install">Download</a></div>
+</header>
+<main id="main">
+
+<section class="hero" data-k="hero" aria-labelledby="hero-title">
+  <div class="hero-up">
+    <h1 id="hero-title"><span class="ln"><span class="cond">Pull requests,</span></span><span class="ln"><span class="ser">out of the browser.</span></span></h1>
+  </div>
+  <div class="hero-mirror" aria-hidden="true"><span class="ser">out of the browser.</span></div>
+  <div class="hero-low">
+    <p class="lead">A native app for code review on macOS, Windows and Linux. Read big diffs without lag, hand review feedback to Claude Code, merge when checks pass.</p>
+    <div class="cta">
+      <a class="pill pill-xl" href="#install" data-download><svg aria-hidden="true" data-download-icon><use href="#i-apple"/></svg><span data-download-label>Download for macOS</span></a>
+      <a class="ul-link" href="https://github.com/pullyard/pullyard" data-repo>Source on GitHub</a>
+      <p class="note"><span data-os-note>macOS 14+, Apple Silicon and Intel.</span> Free and open source, MIT.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pin hosts" data-k="hosts" data-pin="hosts" aria-labelledby="hosts-title">
+  <div class="stage">
+    <ul class="host-list" data-hosts><li>GitHub</li><li>GitHub Enterprise</li><li>GitLab</li><li>Bitbucket</li><li>Gitea</li><li>Forgejo</li></ul>
+    <div class="host-one"><h2 id="hosts-title"><span class="cond">One inbox.</span></h2><p>Every review request from every host in one list. It refreshes every 30 seconds, and a badge in the menu bar or tray counts what waits for you.</p></div>
+  </div>
+</section>
+
+<section class="pin say" data-k="say" data-pin="say" data-steps="3" aria-label="What PullYard does">
+  <div class="stage">
+    <p class="say-l" data-s="0"><span class="ln"><span class="cond">You read</span></span><span class="ln"><span class="ser">the diff.</span></span></p>
+    <p class="say-l" data-s="1"><span class="ln"><span class="cond">The agent</span></span><span class="ln"><span class="ser">writes the fix.</span></span></p>
+    <p class="say-l" data-s="2"><span class="ln"><span class="cond">You press</span></span><span class="ln"><span class="ser">merge.</span></span></p>
+  </div>
+</section>
+
+<section class="pin flow" id="product" data-k="flow" data-pin="flow" data-steps="5" aria-labelledby="flow-title">
+  <h2 id="flow-title" class="sr-only">From review request to merge, without a browser tab</h2>
+  <div class="stage">
+    <ol class="flow-copy">
+      <li data-s="0"><h3 class="cond">Inbox</h3><p class="ser">Every review request. One inbox.</p><p>GitHub, GitLab, Bitbucket and Gitea in one sidebar, next to your own pull requests.</p></li>
+      <li data-s="1"><h3 class="cond">Diff</h3><p class="ser">Read the diff, not the page.</p><p>A native diff viewer with pinned file headers. Come back later and see only what changed since your last review, with risky files flagged.</p></li>
+      <li data-s="2"><h3 class="cond">Agent</h3><p class="ser">Hand it to Claude Code.</p><p>The unresolved comments go to the official Claude Code CLI on the pull request's branch. You approve tool calls and read a diff for every edit.</p></li>
+      <li data-s="3"><h3 class="cond">Checks</h3><p class="ser">See what still blocks it.</p><p>Approvals, code owners, required checks, open threads and conflicts, each with the action that clears it. A failing log can go to the agent too.</p></li>
+      <li data-s="4"><h3 class="cond">Merge</h3><p class="ser">You merge. It ships.</p><p>Merge from the same window once the checklist is clear. Stacked pull requests show as one chain, so you see which layer still needs you.</p></li>
+    </ol>
+    <div class="glass" data-glass>
+      <div class="shots">
+        <img src="img/app/review.webp" width="1800" height="1091" alt="PullYard with three review requests and an open pull request" data-shot="0">
+        <img src="img/app/agent.webp" width="1800" height="1091" alt="Claude Code working on the pull request branch inside PullYard" data-shot="1">
+        <img src="img/app/ready.webp" width="1800" height="1091" alt="The pull request approved with all checks passed" data-shot="2">
+        <img src="img/app/merged.webp" width="1800" height="1091" alt="Pull request 482 merged into main" data-shot="3">
+      </div>
+    </div>
+    <ol class="flow-dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+  </div>
+</section>
+
+<section class="pin loop" id="agent" data-k="loop" data-pin="loop" data-steps="4" aria-labelledby="agent-title">
+  <div class="stage">
+    <h2 id="agent-title"><span class="cond">Fix with</span> <span class="ser">agent.</span></h2>
+    <div class="lobe lobe-a">
+      <article class="card" data-s="0"><header><i class="av av-d"></i><b>dana</b><span>src/search/useSearch.ts</span></header><p>Fires a request on every keystroke. Debounce it and cancel the old request.</p><footer><span class="open">Changes requested</span></footer></article>
+      <article class="card ok" data-s="3"><header><i class="av av-d"></i><b>dana</b><span>src/search/useSearch.ts</span></header><p class="was">Fires a request on every keystroke. Debounce it and cancel the old request.</p><p class="reply">Fixed in <code>7be210d</code></p><footer><span class="done"><svg aria-hidden="true"><use href="#i-check"/></svg>Resolved</span></footer></article>
+    </div>
+    <div class="lobe lobe-b">
+      <article class="card" data-s="1"><header><b>Fix with agent</b><span>fix/search-debounce</span></header><p>1 unresolved comment goes to Claude Code. Nothing runs until you press Launch.</p><footer><span class="btn-fake">Launch</span></footer></article>
+      <article class="card" data-s="2"><header><b>Claude Code</b><span>working on the branch</span></header><ul class="commits"><li><code>a41f09c</code>Debounce the query</li><li><code>7be210d</code>Cancel the stale request</li><li><code>e90c3b5</code>Cover it with a test</li></ul><footer><span>3 commits since you handed this to an agent</span></footer></article>
+    </div>
+    <ol class="loop-cap"><li data-s="0">A comment comes in.</li><li data-s="1">You hand it over.</li><li data-s="2">The agent commits on the same branch.</li><li data-s="3">The thread resolves with the commit that fixed it.</li></ol>
+  </div>
+</section>
+
+<section class="calm agent-more" data-k="calm1" aria-label="Agent workspace details">
+  <p class="big ser">PullYard runs the official Claude Code CLI in its own chat, beside the pull request, its files and the branch the agent works on.</p>
+  <dl class="facts">
+    <div><dt>Sessions by branch</dt><dd>History is grouped by folder and branch, with the pull request for each session. Idle sessions sleep and wake on your next message.</dd></div>
+    <div><dt>You stay in control</dt><dd>Approve tool calls in the chat, and read a diff for every edit before it lands.</dd></div>
+    <div><dt>Messages wait their turn</dt><dd>Type while the agent works. The message is queued and goes out after the current turn.</dd></div>
+    <div><dt>Model, effort and limits</dt><dd>Change them mid-session. Context window and plan limits sit in one overlay, the same numbers the CLI shows.</dd></div>
+    <div><dt>It sees the pull request</dt><dd>A local MCP server gives the agent the review threads, checks and changed files you have open.</dd></div>
+  </dl>
+</section>
+
+<section class="s-try" id="try" data-k="try" aria-labelledby="try-title">
+  <div class="try-head"><h2 id="try-title"><span class="cond">Your turn.</span> <span class="ser">Click anything.</span></h2><p>A light version of the app on a desktop. Open GitHub, the terminal or the pizza from the dock, switch the system, or paste a public pull request link.</p></div>
+  <div class="desk-wrap" data-desk-wrap>
+    <div class="desk-frame" data-desk-frame>
+      <div class="desk" data-desk role="application" aria-label="A Mac desktop with PullYard open. Use the dock to open GitHub, Terminal, Downloads, What's new and Buy me a pizza.">
+        <picture class="desk-wall">
+          <source srcset="img/site/wall-a.webp" type="image/webp">
+          <img src="img/site/wall-a.jpg" alt="" width="1586" height="992" decoding="async" loading="lazy">
+        </picture>
+
+        <div class="menubar">
+          <span class="mb-apple"><svg aria-hidden="true"><use href="#i-apple"/></svg></span><span class="mb-act">Activities</span>
+          <b data-mb-app>PullYard</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+          <span class="mb-end">
+            <span class="mb-badge" title="Reviews waiting"><img src="icon.svg" alt="" width="14" height="14"><i data-mb-count>3</i></span>
+            <span class="mb-clock" data-clock>Mon 9:41</span>
+          </span>
+        </div>
+
+        <div class="desk-icons">
+          <button type="button" class="dicon" data-open="downloads"><span class="dicon-img dmg"><img src="icon.svg" alt="" width="34" height="34"></span><span>PullYard.dmg</span></button>
+          <button type="button" class="dicon" data-open="notes"><span class="dicon-img doc"><i></i><i></i><i></i><i></i></span><span>What's new.md</span></button>
+        </div>
+
+        <section class="win win-app is-open is-front" data-win="app" aria-label="PullYard window" style="--x:60px;--y:42px;--w:1010px;--h:612px">
+          <div class="win-bar app-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="tb-btn" aria-hidden="true"><svg><use href="#a-sidebar"/></svg></span>
+            <span class="tb-title"><b data-app-title>harbor-api #482</b><small data-app-branch>main ← fix/search-debounce</small></span>
+            <span class="win-title" hidden></span>
+            <span class="tb-right">
+              <span class="tb-pill"><svg><use href="#a-refresh"/></svg>just now</span>
+              <span class="tb-btn tb-review"><svg><use href="#a-review"/></svg>Review<svg class="chev"><use href="#a-chev"/></svg></span>
+              <span class="tb-btn tb-round"><svg><use href="#a-more"/></svg></span>
+              <span class="tb-search"><svg><use href="#a-search"/></svg>Filter pull requests</span>
+            </span>
+          </div>
+          <div class="app">
+            <aside class="app-side">
+              <span class="sd"><svg><use href="#a-grid"/></svg>Overview</span>
+              <span class="sd"><svg><use href="#a-bell"/></svg>Notifications<i>12</i></span>
+              <span class="sd"><svg><use href="#a-agent"/></svg>Agents<b class="sd-live" data-agent-dot></b></span>
+              <span class="sd sd-gap"><svg><use href="#a-target"/></svg>All repositories<svg class="chev"><use href="#a-updown"/></svg></span>
+              <p class="side-h">Pull requests</p>
+              <button type="button" class="sd is-on"><svg><use href="#a-eye"/></svg>Review requests<i data-count-review>3</i></button>
+              <span class="sd"><svg><use href="#a-user"/></svg>Created by me<i>2</i></span>
+              <span class="sd"><svg><use href="#a-at"/></svg>Mentioned</span>
+              <span class="sd"><svg><use href="#a-list"/></svg>All PRs</span>
+              <span class="sd"><svg><use href="#a-stack"/></svg>Stacks</span>
+              <p class="side-h">Code</p>
+              <span class="sd"><svg><use href="#a-repo"/></svg>Repositories</span>
+              <span class="sd"><svg><use href="#a-board"/></svg>Projects</span>
+              <div class="today"><b><img src="icon.svg" alt="" width="16" height="16">Today</b><span><svg><use href="#a-eye"/></svg><em data-today>3 reviews wait for you</em></span><span><svg class="bell"><use href="#a-bell"/></svg>12 unread notifications</span></div>
+              <div class="me"><span class="av av-me"></span><span><b>Alex Rivera</b><small>@arivera</small></span></div>
+            </aside>
+            <div class="app-list">
+              <div class="seg-row"><span class="seg"><b>Open</b><span>Closed</span><span>All</span></span><span class="sort"><svg><use href="#a-sort"/></svg>Updated</span></div>
+              <div class="rows" data-list></div>
+            </div>
+            <div class="app-main" data-main>
+              <div class="pr-head">
+                <h3><span data-pr-title>Debounce search queries</span> <em data-pr-num>#482</em><svg class="lnk"><use href="#a-link"/></svg></h3>
+                <div class="pr-meta">
+                  <span class="state" data-pr-state><svg><use href="#a-pr"/></svg>Open</span>
+                  <span class="av av-sm" data-pr-av></span><b data-pr-author>maya</b>
+                  <code data-pr-base>main</code><span class="arrow">←</span><code class="head" data-pr-head>fix/search-debounce</code>
+                  <span class="a" data-pr-add>+4</span><span class="d" data-pr-del>−1</span>
+                  <span class="when" data-pr-when>2 hr ago</span>
+                </div>
+                <div class="pr-labels" data-pr-labels><span class="lbl">performance</span><span class="lbl">frontend</span><span class="rv">Reviewers: <i class="av av-xs av2"></i></span></div>
+                <div class="ready" data-ready>
+                  <span class="rd-ic" data-ready-ic></span>
+                  <span class="rd-t"><b data-ready-title>Changes requested</b><span data-ready-sub> · 1 unresolved thread</span></span>
+                  <button type="button" class="abtn abtn-agent" data-fix>Fix with agent</button>
+                  <button type="button" class="abtn abtn-merge" data-merge hidden>Merge…</button>
+                </div>
+              </div>
+              <div class="pr-tabs"><span><svg><use href="#a-comment"/></svg>Conversation <i data-tab-conv>4</i></span><span><svg><use href="#a-commit"/></svg>Commits <i data-tab-commits>3</i></span><span><svg><use href="#a-checks"/></svg>Checks <i data-tab-checks>6</i></span><span class="is-on"><svg><use href="#a-file"/></svg>Files changed <i data-tab-files>1</i></span></div>
+              <div class="diff" data-diff>
+                <div class="diff-file"><span>src/search/useSearch.ts</span><em><i class="a">+4</i><i class="d">−1</i></em></div>
+                <div class="dl"><i>12</i><i>12</i><code>export function useSearch(query: string) {</code></div>
+                <div class="dl del"><i>13</i><i></i><code>  const results = fetchResults(query)</code></div>
+                <div class="dl add"><i></i><i>13</i><code>  const q = useDebounce(query, 200)</code></div>
+                <div class="dl add"><i></i><i>14</i><code>  const results = fetchResults(q)</code></div>
+                <div class="thread" data-thread><span class="av av-xs av2"></span><b>dana</b> Fires a request on every keystroke. Debounce it and cancel the old request.</div>
+                <div class="dl add fixline" data-fixline><i></i><i>15</i><code>  useAbortOnChange(q)</code></div>
+                <div class="dl add fixline" data-fixline><i></i><i>16</i><code>  return results</code></div>
+                <div class="dl"><i>14</i><i>17</i><code>}</code></div>
+              </div>
+              <div class="diff" data-diff-alt hidden></div>
+              <div class="compose">Comment (Markdown) — ⌘↩ to send<span>Comment</span></div>
+              <div class="agent" data-agent aria-live="polite">
+                <p class="agent-h"><img src="icon.svg" alt="" width="14" height="14">Agent<span class="ag-br">fix/search-debounce</span></p>
+                <ol class="agent-log" data-agent-log></ol>
+                <p class="ag-working" data-ag-working><svg><use href="#a-agent"/></svg>Working… <i data-ag-secs>0s</i></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="win win-browser" data-win="github" aria-label="GitHub window" style="--x:250px;--y:96px;--w:700px;--h:440px">
+          <div class="win-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="url">github.com/pullyard/pullyard</span>
+          </div>
+          <div class="gh">
+            <p class="gh-path"><svg aria-hidden="true"><use href="#i-github"/></svg>pullyard / <b>pullyard</b> <em>Public</em></p>
+            <p class="gh-desc">Native app for pull requests on macOS, Windows and Linux. Review, fix with an agent, merge.</p>
+            <ul class="gh-meta"><li>Swift</li><li>C#</li><li>Rust</li><li>MIT license</li></ul>
+            <div class="gh-files">
+              <span><b>Sources/</b><em>macOS app, SwiftUI</em></span>
+              <span><b>windows/</b><em>WinUI 3</em></span>
+              <span><b>linux/</b><em>GTK 4 and libadwaita</em></span>
+              <span><b>README.md</b><em>Build and install</em></span>
+            </div>
+            <div class="gh-cta">
+              <a class="btn btn-light" href="https://github.com/pullyard/pullyard" data-repo>Open repository<svg aria-hidden="true"><use href="#i-out"/></svg></a>
+              <a class="btn btn-line" href="https://github.com/pullyard/pullyard/issues">Report an issue</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="win win-term" data-win="terminal" aria-label="Terminal window" style="--x:300px;--y:250px;--w:600px;--h:290px">
+          <div class="win-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="win-title">Terminal — zsh</span>
+          </div>
+          <div class="term" data-term>
+            <p><span class="pr-sign">~ %</span> <span data-type="brew install --cask pullyard/tap/pullyard"></span></p>
+            <div class="term-out" data-term-out>
+              <p>==> Downloading PullYard.dmg</p>
+              <p>==> Installing Cask <b>pullyard</b></p>
+              <p>==> Moving App 'PullYard.app' to '/Applications/PullYard.app'</p>
+              <p class="ok">🍺  pullyard was successfully installed!</p>
+            </div>
+            <button type="button" class="term-copy" data-copy="brew install --cask pullyard/tap/pullyard"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy command</span></button>
+          </div>
+        </section>
+
+        <section class="win win-panel" data-win="pizza" aria-label="Buy me a pizza" style="--x:420px;--y:150px;--w:400px;--h:300px">
+          <div class="win-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="win-title">Support PullYard</span>
+          </div>
+          <div class="pz">
+            <span class="pz-ic"><svg aria-hidden="true"><use href="#i-pizza"/></svg></span>
+            <h3>Buy me a pizza</h3>
+            <p>PullYard is free, MIT-licensed and has no paid tier. If it saves you time each week, a pizza pays for the next release.</p>
+            <a class="btn btn-light" href="https://checkout.dodopayments.com/buy/pdt_0NpmyolvMAwxrA4eQBgpO?quantity=1">Buy a pizza<svg aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+        </section>
+
+        <section class="win win-panel" data-win="downloads" aria-label="Downloads" style="--x:200px;--y:120px;--w:560px;--h:340px">
+          <div class="win-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="win-title">Downloads</span>
+          </div>
+          <ul class="dls">
+            <li><a href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard.dmg"><b>PullYard.dmg</b><span>macOS · Apple Silicon and Intel</span></a></li>
+            <li><a href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-x64-setup.exe"><b>PullYard-windows-x64-setup.exe</b><span>Windows 10 and 11 · x64</span></a></li>
+            <li><a href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-arm64-setup.exe"><b>PullYard-windows-arm64-setup.exe</b><span>Windows 11 · ARM64</span></a></li>
+            <li><a href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-linux-x86_64.flatpak"><b>PullYard-linux-x86_64.flatpak</b><span>Linux · any distribution</span></a></li>
+            <li><a href="https://github.com/pullyard/pullyard/releases/latest"><b>All release files</b><span>.deb, tarball and portable builds</span></a></li>
+          </ul>
+        </section>
+
+        <section class="win win-panel" data-win="notes" aria-label="What's new" style="--x:520px;--y:80px;--w:440px;--h:400px">
+          <div class="win-bar" data-drag>
+            <span class="lights"><button type="button" data-close aria-label="Close"></button><button type="button" data-min aria-label="Minimise"></button><button type="button" aria-hidden="true" tabindex="-1"></button></span>
+            <span class="win-title">What's new.md</span>
+          </div>
+          <div class="notes">
+            <h3>PullYard 2.15</h3>
+            <p class="notes-sub">Pick up where you left off.</p>
+            <ul>
+              <li><b>Drafts are kept.</b> Pending comments and the review summary survive a restart.</li>
+              <li><b>Back to where you were.</b> The app reopens the pull request you had open.</li>
+              <li><b>Message queue for agents.</b> Messages wait their turn while the agent works.</li>
+              <li><b>Review from the keyboard.</b> Shortcuts to write a review, approve and merge.</li>
+            </ul>
+            <a class="notes-link" href="https://pullyard.app/changelog.html">Full changelog<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </section>
+
+        <div class="toast" data-toast aria-hidden="true"><img src="icon.svg" alt="" width="30" height="30"><span><b>PullYard</b><em>dana requested changes on #482</em></span><time>now</time></div>
+        <span class="cursor" data-cursor aria-hidden="true"><span class="cursor-y"><svg viewBox="0 0 24 24"><path d="M5 3l14 8.5-6.2 1.3L10 19z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg></span></span>
+        <nav class="dock" aria-label="Dock">
+          <span class="dk-start" aria-hidden="true"><svg><use href="#i-windows"/></svg></span>
+          <button type="button" class="dk is-running" data-open="app" aria-label="PullYard"><span class="dk-ic dk-py"><img src="icon.svg" alt="" width="44" height="44"></span><span class="dk-tip">PullYard</span></button>
+          <button type="button" class="dk" data-open="github" aria-label="GitHub"><span class="dk-ic dk-gh"><svg aria-hidden="true"><use href="#i-github"/></svg></span><span class="dk-tip">GitHub</span></button>
+          <button type="button" class="dk" data-open="terminal" aria-label="Terminal"><span class="dk-ic dk-term"><b>&gt;_</b></span><span class="dk-tip">Terminal</span></button>
+          <button type="button" class="dk" data-open="downloads" aria-label="Downloads"><span class="dk-ic dk-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="dk-tip">Downloads</span></button>
+          <button type="button" class="dk" data-open="notes" aria-label="What's new"><span class="dk-ic dk-notes"><i></i><i></i><i></i></span><span class="dk-tip">What's new</span></button>
+          <span class="dk-sep" aria-hidden="true"></span>
+          <button type="button" class="dk" data-open="pizza" aria-label="Buy me a pizza"><span class="dk-ic dk-pz"><svg aria-hidden="true"><use href="#i-pizza"/></svg></span><span class="dk-tip">Buy me a pizza</span></button>
+          <span class="dk-tray" aria-hidden="true"><span class="mb-badge"><img src="icon.svg" alt="" width="14" height="14"><i data-tb-count>3</i></span><span data-clock2>9:41</span></span>
+        </nav>
+      </div>
+    </div>
+    <div class="desk-ctl">
+      <div class="os-sw" role="group" aria-label="Show the desktop as">
+        <button type="button" data-desk-os="mac" aria-pressed="true"><svg aria-hidden="true"><use href="#i-apple"/></svg>macOS</button>
+        <button type="button" data-desk-os="windows" aria-pressed="false"><svg aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
+        <button type="button" data-desk-os="linux" aria-pressed="false"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
+      </div>
+      <form class="try" data-try novalidate>
+        <label for="try-url" class="sr-only">Link to a public GitHub pull request</label>
+        <input id="try-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste any public GitHub pull request link" data-try-input>
+        <button type="submit" class="btn btn-light btn-sm">Open in PullYard</button>
+      </form>
+    </div>
+    <p class="desk-hint" data-try-msg>Play with it, or paste your own pull request above. </p>
+  </div>
+  <figure class="try-shot"><img src="img/app/desk-mac.webp" alt="PullYard on a Mac desktop" loading="lazy" decoding="async"><figcaption>On a computer this desktop is live: every window opens.</figcaption></figure>
+</section>
+
+<section class="pin tabs" data-k="tabs" data-pin="tabs" data-steps="2" aria-labelledby="cmp-title">
+  <div class="stage">
+    <div class="chips" data-chips aria-hidden="true"><span>pull/482 · Debounce search</span><span>Files changed · 1</span><span>Checks · 6</span><span>CI log · test/unit</span><span>pull/488 · webhook retry</span><span>Slack · #reviews</span><span>Notifications</span><span>pull/479 · Pin headers</span><span>Actions · run 8812</span><span>Docs · useDebounce</span><span>Compare · main...fix</span><span>Blame · useSearch.ts</span><span>Issues · 34</span><span>Settings · branches</span></div>
+    <h2 id="cmp-title"><span class="tw" data-s="0"><span class="cond">Fourteen tabs,</span></span><span class="tw" data-s="1"><span class="ser">or one window.</span></span></h2>
+  </div>
+</section>
+<section class="calm versus" data-k="calm2" aria-label="A browser tab compared with PullYard">
+  <table><thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">Browser tab</th><th scope="col">PullYard</th></tr></thead><tbody>
+    <tr><th scope="row">Where it runs</th><td>A tab next to everything else</td><td>Its own native window</td></tr>
+    <tr><th scope="row">Review inbox</th><td>Open the page to check</td><td>Refreshes every 30 seconds, badge in the menu bar or tray</td></tr>
+    <tr><th scope="row">Git hosts</th><td>One site per tab</td><td>GitHub, GitLab, Bitbucket and Gitea in one sidebar</td></tr>
+    <tr><th scope="row">Big diffs</th><td>A web page that slows down on very large diffs</td><td>Native diff view with pinned file headers</td></tr>
+    <tr><th scope="row">Fixing feedback</th><td>Copy comments to your agent by hand</td><td>Fix with agent, from the pull request</td></tr>
+  </tbody></table>
+  <p class="after">A <a href="https://pullyard.app/github-desktop-alternative.html">GitHub Desktop alternative</a> for the review side: GitHub Desktop handles commits and pushes, PullYard handles diffs, comments, approvals and merging. Most people use both.</p>
+</section>
+
+<section class="pin board" id="board" data-k="board" data-pin="board" data-steps="4" hidden data-min-version="2.16.0" aria-labelledby="board-title">
+  <div class="stage">
+    <div class="board-head"><h2 id="board-title"><span class="cond">Your board,</span> <span class="ser">next to the diff.</span></h2><p>GitHub Projects open as a board in PullYard. Group cards by any field, filter them, drag a card to another column.</p></div>
+    <div class="track">
+      <div class="col"><h3>Todo <i>2</i></h3><div class="slot"></div><article><b>Pin file headers</b><span>#479 · diff</span></article><article><b>Retry failed page loads</b><span>#476 · bug</span></article></div>
+      <div class="col"><h3>In progress <i>2</i></h3><div class="slot"></div><article><b>Add retry to webhook sender</b><span>#488 · backend</span></article><article><b>Flatpak runtime bump</b><span>#485 · linux</span></article></div>
+      <div class="col"><h3>In review <i>2</i></h3><div class="slot"></div><article><b>Group agent sessions by branch</b><span>#491 · agents</span></article><article><b>Changes since last review</b><span>#480 · diff</span></article></div>
+      <div class="col"><h3>Done <i>2</i></h3><div class="slot"></div><article><b>Drafts survive a restart</b><span>#470 · 2.15</span></article><article><b>Queue agent messages</b><span>#481 · agents</span></article></div>
+      <article class="mover"><b>Debounce search queries</b><span>#482 · performance</span></article>
+    </div>
+  </div>
+</section>
+
+<section class="inside" id="inside" data-k="inside" aria-labelledby="inside-title">
+  <div class="inside-head"><h2 id="inside-title"><span class="cond">Everything</span> <span class="ser">inside.</span></h2><p>Built for the part of the day you spend reviewing. A real app on each platform, with no server of its own.</p></div>
+  <ol class="feat" data-feat>
+    <li><h3>Native on every platform</h3><p>SwiftUI on macOS, WinUI 3 on Windows, GTK 4 on Linux. Each build follows its platform's controls, shortcuts and keychain.</p></li>
+    <li><h3>Agent workspace</h3><p>A chat for the official Claude Code CLI beside the pull request. Sessions by branch, model and effort per session, live tasks with their output, a usage overlay and separate work and personal accounts.</p></li>
+    <li><h3>Context for the agent</h3><p>PullYard runs a small local MCP server, so Claude can read the pull request, review threads, checks and changed files you have open, and leave notes on your stack.</p></li>
+    <li><h3>Merge checklist</h3><p>Approvals, code owners, required checks, open threads, conflicts and a branch that is behind, each with the action that clears it.</p></li>
+    <li><h3>Changes since your last review</h3><p>Come back to a pull request and see only what moved since you last looked. Risky files like secrets, migrations and CI config are flagged.</p></li>
+    <li><h3>Stacked pull requests</h3><p>Follow a stack as one chain in a list or a graph, see which layer needs you, and keep notes per layer that never leave your machine.</p></li>
+    <li><h3>Fix failing CI</h3><p>Hand the failing log to the agent, and get a notification when its fix turns green.</p></li>
+    <li><h3>Drafts survive a restart</h3><p>Pending comments and the review summary are kept. Quit in the middle of a sentence, and it is there when you come back.</p></li>
+    <li><h3>Private by default</h3><p>The token stays in the system keychain and the app talks to your git host directly. No backend, no analytics. Lock the app with a PIN or Touch ID.</p></li>
+    <li><h3>Keyboard first</h3><p>⌘K opens a command palette. ⌘R refreshes, C jumps to the next comment, V marks a file viewed.</p></li>
+    <li hidden data-min-version="2.16.0"><h3>Projects board</h3><p>GitHub Projects as a board: group cards by any field, filter them, drag a card to another column or use Move to. Works with GitHub Enterprise.</p></li>
+    <li><h3>Updates itself</h3><p>Checks for a release every six hours, installs it and restarts. Or turn that off and update with Homebrew.</p></li>
+  </ol>
+</section>
+
+<section class="story" data-k="story" aria-labelledby="story-title">
+  <h2 id="story-title" class="sr-only">Why PullYard exists</h2>
+  <blockquote>
+    <p class="ser">I review pull requests every day, and for years that meant a pile of github.com tabs. A big diff made the fan spin, a reload lost my place, and every fix meant copying a comment into my editor and hunting for the thread again.</p>
+    <p class="ser">So I wrote the app I wanted.</p>
+    <footer><a href="https://github.com/Vaache">@Vaache</a>, maintainer. Reads every issue.</footer>
+  </blockquote>
+  <ol class="log" data-log>
+    <li><time datetime="2026-10-13">Oct 13</time><h3>First release</h3><p>v1.1. A macOS app for one developer's review queue, put on GitHub in case it helped someone else.</p></li>
+    <li><time datetime="2026-10-15">Oct 15</time><h3>Every platform</h3><p>v2.6. Native Windows and Linux apps arrive next to the Mac one.</p></li>
+    <li><time datetime="2026-10-19">Oct 19</time><h3>Stacks</h3><p>v2.11. A chain of pull requests reads as one piece of work.</p></li>
+    <li><time datetime="2026-11-20">Nov 20</time><h3>Drafts that stay</h3><p>v2.15. Drafts survive a restart, and messages to the agent wait their turn. <a href="https://pullyard.app/roadmap.html">What's next</a></p></li>
+  </ol>
+</section>
+
+<section id="faq" class="s-faq" data-k="faq" data-scene="off" data-hud-label="Questions" aria-labelledby="faq-title">
+  <div class="faq-side"><h2 id="faq-title"><span class="cond">Questions,</span> <span class="ser">answered.</span></h2><p class="define">PullYard is a free, MIT-licensed desktop app for reviewing GitHub, GitLab and Bitbucket pull requests outside the browser, with native builds for macOS, Windows and Linux and a Fix with agent button that hands review comments and failing CI logs to the Claude Code CLI.</p>
+  </div>
+  <div class="faq-list">
+    <details name="faq"><summary>Can I review pull requests without opening github.com?</summary><p>Yes. PullYard is a free desktop app that puts your review requests and your own pull requests in one inbox that refreshes every 30 seconds. You read diffs in a native viewer, leave inline comments, approve, request changes and merge, without a browser tab. It runs on macOS, Windows and Linux.</p></details>
+    <details name="faq"><summary>Is there a GitHub pull request app for Linux?</summary><p>Yes. PullYard has a native GTK 4 build for Linux on x86_64 and ARM64, shipped as a .deb package, a Flatpak and a tarball. It reviews GitHub and GitHub Enterprise pull requests, and GitLab and Bitbucket Cloud ones too. GitHub Desktop has no official Linux build.</p></details>
+    <details name="faq"><summary>How do I fix pull request review comments with Claude Code?</summary><p>Open the pull request in PullYard, click Fix with agent and press Launch. The unresolved review comments go to the official Claude Code CLI, which you install yourself, on the pull request's branch. You approve tool calls, read a diff for each edit, then push and re-request review.</p></details>
+    <details name="faq"><summary>Does PullYard commit or push code?</summary><p>Only through the agent, when you ask for it. PullYard covers the review side: diffs, comments, approvals, checks and merging. It has no staging area or commit editor for your own local changes, so use it next to GitHub Desktop, GitKraken, Tower or the git command line.</p></details>
+    <details name="faq"><summary>Does PullYard support stacked pull requests?</summary><p>Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer that stay on your machine. It does not create or restack branches.</p></details>
+    <details name="faq"><summary>What does Claude Code see when it fixes a pull request?</summary><p>PullYard runs a small local MCP server. Through it, Claude Code can read the open pull request, its review threads, its checks and its changed files, and add notes to your stack. Nothing passes through a PullYard server, because there isn't one.</p></details>
+    <details name="faq"><summary>Is PullYard free?</summary><p>Yes. PullYard is free and open source under the MIT license, with no paid tier and no account. The app has no backend and no analytics, and talks to GitHub, GitLab or Bitbucket directly. Your token stays in the system keychain.</p></details>
+    <details name="faq"><summary>Is this an official GitHub or Anthropic app?</summary><p>No. PullYard is an independent open-source project. It uses the public GitHub API and runs the official Claude Code CLI, which you install yourself.</p></details>
+    <details name="faq"><summary>Is PullYard a GitHub Desktop alternative?</summary><p>For pull requests, yes. GitHub Desktop is for local git work: commits, branches and pushes. PullYard is for review: diffs, comments, approvals and merging, without the browser. Most people use both. <a href="https://pullyard.app/github-desktop-alternative.html">PullYard vs GitHub Desktop</a></p></details>
+    <details name="faq"><summary>Does it work with GitLab, Bitbucket and Gitea?</summary><p>Yes. GitLab merge requests and Bitbucket Cloud pull requests open in the full review view: conversation, inline comments, approvals, pipelines and files. Gitea and Forgejo show your review requests and your own pull requests, and open in the browser for review. GitHub and GitHub Enterprise Server get every feature.</p></details>
+    <details name="faq"><summary>Do I need Claude Code?</summary><p>No. All the GitHub features work without it. The agent workspace and Fix with agent turn on once the CLI is installed and signed in.</p></details>
+    <details name="faq"><summary>How does sign-in to Claude work?</summary><p>PullYard never sees your Claude credentials. It runs <code>claude auth login</code>, which opens the official sign-in page in your browser.</p></details>
+    <details name="faq"><summary>Where does my data go?</summary><p>From your computer straight to api.github.com. Your token is stored in the macOS Keychain, Windows Credential Manager or the Secret Service keyring on Linux. The PullYard app has no backend and no analytics. This website counts page views with cookieless Umami.</p></details>
+    <details name="faq"><summary>How do I update?</summary><p>PullYard checks GitHub for a new release every 6 hours; you can turn that off in Settings. On macOS, choose PullYard → Check for Updates… at any time. The Windows installer build and the Linux tarball update themselves the same way. The portable build, the .deb and the Flatpak open the release page.</p></details>
+  </div>
+</section>
+<section id="install" class="s-inst" data-k="install" data-scene="off" data-hud-label="Install" aria-labelledby="install-title">
+  
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="install-title"><span class="cond">Install</span></h2>
+      <p>Same app, a native build for each system. Free, no account with us.</p>
+    </div>
+    <div class="os-tabs" role="tablist" aria-label="Operating system">
+      <button type="button" role="tab" id="tab-mac" aria-controls="os-mac" aria-selected="true" data-os-tab="mac"><svg aria-hidden="true"><use href="#i-apple"/></svg>macOS</button>
+      <button type="button" role="tab" id="tab-windows" aria-controls="os-windows" aria-selected="false" tabindex="-1" data-os-tab="windows"><svg aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
+      <button type="button" role="tab" id="tab-linux" aria-controls="os-linux" aria-selected="false" tabindex="-1" data-os-tab="linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
+    </div>
+
+    <div class="os-panel" id="os-mac" role="tabpanel" aria-labelledby="tab-mac" data-os-panel="mac">
+      <div class="os-main">
+        <ol class="steps">
+          <li><b>Download</b><span>The DMG runs on Apple Silicon and Intel.</span></li>
+          <li><b>Drag to Applications</b><span>Open the DMG and drop PullYard into Applications.</span></li>
+          <li><b>Allow the first launch</b><span>PullYard isn't notarized yet. Use System Settings → Privacy &amp; Security → Open Anyway, or the command below. Once.</span></li>
+        </ol>
+        <div class="cmds">
+          <div class="cmd"><span>Homebrew</span><code>brew install --cask pullyard/tap/pullyard</code><button type="button" data-copy="brew install --cask pullyard/tap/pullyard" aria-label="Copy Homebrew command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          <div class="cmd"><span>First launch</span><code>xattr -dr com.apple.quarantine /Applications/PullYard.app</code><button type="button" data-copy="xattr -dr com.apple.quarantine /Applications/PullYard.app" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="os-side">
+        <a class="btn btn-light btn-lg" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard.dmg"><svg aria-hidden="true"><use href="#i-apple"/></svg>Download DMG</a>
+        <ul><li>macOS 14 or later</li><li>Apple Silicon or Intel</li><li>Optional: GitHub CLI</li><li>Optional: Claude Code CLI</li></ul>
+      </aside>
+    </div>
+
+    <div class="os-panel" id="os-windows" role="tabpanel" aria-labelledby="tab-windows" data-os-panel="windows" hidden>
+      <div class="os-main">
+        <ol class="steps">
+          <li><b>Download</b><span>Setup for x64 or ARM64. Installs for you only, no admin rights.</span></li>
+          <li><b>Run the setup</b><span>If SmartScreen appears, choose More info → Run anyway. Once.</span></li>
+          <li><b>Or go portable</b><span>Unzip the portable build anywhere and run PullYard.exe.</span></li>
+        </ol>
+        <div class="cmds">
+          <div class="cmd"><span>Portable</span><code>Expand-Archive .\PullYard-windows-x64-portable.zip -DestinationPath .\PullYard</code><button type="button" data-copy="Expand-Archive .\PullYard-windows-x64-portable.zip -DestinationPath .\PullYard" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="os-side">
+        <a class="btn btn-light btn-lg" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-x64-setup.exe"><svg aria-hidden="true"><use href="#i-windows"/></svg>Download for x64</a>
+        <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-arm64-setup.exe">ARM64 setup</a>
+        <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-x64-portable.zip">Portable x64</a>
+        <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-arm64-portable.zip">Portable ARM64</a>
+        <ul><li>Windows 10 1809+ or 11</li><li>WebView2 Runtime</li></ul>
+      </aside>
+    </div>
+
+    <div class="os-panel" id="os-linux" role="tabpanel" aria-labelledby="tab-linux" data-os-panel="linux" hidden>
+      <div class="os-main">
+        <ol class="steps">
+          <li><b>.deb package</b><span>Ubuntu 24.04 or later, Debian and derivatives. apt pulls in GTK 4 and libadwaita.</span></li>
+          <li><b>Flatpak</b><span>Any distribution, GNOME runtime from Flathub.</span></li>
+          <li><b>Tarball</b><span>Portable build for GTK 4.14+. Installs to ~/.local and updates itself.</span></li>
+        </ol>
+        <div class="cmds">
+          <div class="cmd"><span>.deb</span><code>sudo apt install ./pullyard_*.deb</code><button type="button" data-copy="sudo apt install ./pullyard_*.deb" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          <div class="cmd"><span>Flatpak</span><code>flatpak install --user PullYard-linux-x86_64.flatpak</code><button type="button" data-copy="flatpak install --user PullYard-linux-x86_64.flatpak" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          <div class="cmd"><span>Tarball</span><code>tar xzf PullYard-linux-x86_64.tar.gz &amp;&amp; ./PullYard-linux-x86_64/install.sh</code><button type="button" data-copy="tar xzf PullYard-linux-x86_64.tar.gz &amp;&amp; ./PullYard-linux-x86_64/install.sh" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="os-side">
+        <a class="btn btn-light btn-lg" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-linux-x86_64.flatpak"><svg aria-hidden="true"><use href="#i-linux"/></svg>Download Flatpak</a>
+        <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-linux-x86_64.tar.gz">Tarball x86_64</a>
+        <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest">.deb and ARM64 builds</a>
+        <ul><li>GTK 4 and libadwaita</li><li>x86_64 or ARM64</li></ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="end" data-k="end" aria-labelledby="final-title">
+  <h2 id="final-title"><span class="ln"><span class="cond">Close the tab.</span></span><span class="ln"><span class="ser">Open the yard.</span></span></h2>
+  <div class="cta"><a class="pill pill-xl" href="#install" data-download-final><span data-final-label>Download PullYard</span></a><a class="ul-link" href="https://github.com/pullyard/pullyard" data-repo>Source on GitHub</a><a class="ul-link" href="#install">Other platforms</a></div>
+</section>
+</main>
+<footer class="foot v2-foot" data-hud-label="Harbor" data-scene="off">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#main"><img src="icon.svg" width="24" height="24" alt=""><span>PullYard</span></a>
+      <p>Not affiliated with GitHub, Inc. or Anthropic. GitHub and Claude are trademarks of their respective owners.</p>
+      <p>© 2026 PullYard contributors · MIT license</p>
+    </div>
+    <nav aria-label="Product"><p>Product</p><ul><li><a href="https://pullyard.app/changelog.html">Changelog</a></li><li><a href="https://pullyard.app/roadmap.html">Roadmap</a></li><li><a href="#install">Install</a></li><li><a href="https://github.com/pullyard/pullyard" data-repo>GitHub</a></li></ul></nav>
+    <nav aria-label="Guides"><p>Guides</p><ul><li><a href="https://pullyard.app/fix-review-comments-with-claude-code.html">Fix review comments</a></li><li><a href="https://pullyard.app/fix-failing-ci-with-claude-code.html">Fix failing CI</a></li><li><a href="https://pullyard.app/stacked-pull-requests.html">Stacked pull requests</a></li><li><a href="https://pullyard.app/claude-code-pr-review-apps.html">PR review apps with Claude Code</a></li><li><a href="https://pullyard.app/github-pull-requests-linux.html">Pull requests on Linux</a></li><li><a href="https://pullyard.app/gitlab-merge-request-desktop-app.html">GitLab and Bitbucket</a></li></ul></nav>
+    <nav aria-label="Compare"><p>Compare</p><ul><li><a href="https://pullyard.app/github-desktop-alternative.html">vs GitHub Desktop</a></li><li><a href="https://pullyard.app/gitkraken-alternative.html">vs GitKraken</a></li><li><a href="https://pullyard.app/pulldog-alternative.html">vs Pulldog</a></li></ul></nav>
+    <nav aria-label="Project"><p>Project</p><ul><li><a href="https://pullyard.app/about.html">About</a></li><li><a href="https://pullyard.app/privacy.html">Privacy</a></li><li><a href="https://checkout.dodopayments.com/buy/pdt_0NpmyolvMAwxrA4eQBgpO?quantity=1">Buy me a pizza</a></li></ul></nav>
+  </div>
+  <p class="foot-word" aria-hidden="true">PullYard</p>
+  <div class="yard" data-yard aria-hidden="true">
+    <div class="yard-inner">
+      <svg class="yard-svg" viewBox="0 0 440 150" width="440" height="150" focusable="false">
+        <defs>
+          <linearGradient id="yd-beam-g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fde68a" stop-opacity=".5"/><stop offset=".55" stop-color="#fde68a" stop-opacity=".12"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="yd-pile-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g class="yd-beam"><g class="yd-beam-sweep"><path d="M24 44.5 L-250 24 L-250 65 Z" fill="url(#yd-beam-g)"/></g></g>
+        <g class="yd-piles" fill="url(#yd-pile-g)"><rect x="6" y="112" width="5" height="26"/><rect x="62" y="112" width="5" height="26"/><rect x="118" y="112" width="5" height="26"/><rect x="174" y="112" width="5" height="26"/><rect x="230" y="112" width="5" height="26"/><rect x="286" y="112" width="5" height="26"/><rect x="336" y="112" width="5" height="26"/></g>
+        <rect class="yd-deck" x="0" y="104" width="346" height="9" rx="2"/>
+        <rect class="yd-deck-top" x="0" y="104" width="346" height="1.6" rx=".8"/>
+        <rect class="yd-bollard" x="337" y="98.5" width="5" height="6" rx="1.8"/>
+        <circle class="yd-tire" cx="347" cy="109" r="3.2"/>
+        <g class="yd-house">
+          <path class="yd-tower" d="M15 104 L19 52 L29 52 L33 104 Z"/>
+          <path class="yd-stripe" d="M16.25 88 L31.75 88 L31.15 80 L16.85 80 Z M17.6 70 L30.4 70 L29.8 62 L18.2 62 Z"/>
+          <rect class="yd-gallery" x="15" y="50" width="18" height="3" rx="1"/>
+          <rect class="yd-lamproom" x="18.5" y="39" width="11" height="11" rx="1.5"/>
+          <circle class="yd-glow" cx="24" cy="44.5" r="9"/>
+          <circle class="yd-lamp" cx="24" cy="44.5" r="3"/>
+          <path class="yd-roof" d="M16.5 39.5 L24 31 L31.5 39.5 Z"/>
+        </g>
+        <g class="yd-crane">
+          <path class="yd-ties" d="M304 5 L44 16 M304 5 L426 16"/>
+          <path class="yd-mast" d="M300 104 V20 M308 104 V20 M300 104 L308 92 L300 80 L308 68 L300 56 L308 44 L300 32 L308 20"/>
+          <rect class="yd-arm" x="40" y="16" width="390" height="4" rx="1"/>
+          <rect class="yd-mast-top" x="301" y="3" width="6" height="13" rx="1"/>
+          <rect class="yd-cab" x="309" y="20" width="13" height="9" rx="1.5"/>
+          <g class="yd-trolley" transform="translate(282 0)">
+            <rect x="-6" y="20" width="12" height="4" rx="1"/>
+            <line class="yd-cable" x1="0" y1="24" x2="0" y2="34"/>
+            <g class="yd-hookg" transform="translate(0 34)"><path d="M-6 0 H6 M-5 0 V3 M5 0 V3"/></g>
+          </g>
+        </g>
+        <g class="yd-stacks"></g>
+        <g class="ct yd-lift" style="display:none"></g>
+      </svg>
+      <div class="yard-tip"><span class="tip-row"><span class="tip-n"></span><span class="tip-t"></span></span><span class="tip-s"></span></div>
+      <div class="yard-toast"><span class="tk"><svg aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>Merged into <code>main</code></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
