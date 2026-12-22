@@ -372,15 +372,41 @@
   </div>
 </section>
 
-<section class="calm agent-more" data-k="calm1" aria-label="Agent workspace details">
-  <p class="big ser">PullYard runs the official Claude Code CLI in its own chat, beside the pull request, its files and the branch the agent works on.</p>
-  <dl class="facts">
-    <div><dt>Sessions by branch</dt><dd>History is grouped by folder and branch, with the pull request for each session. Idle sessions sleep and wake on your next message.</dd></div>
-    <div><dt>You stay in control</dt><dd>By default a fix runs in its own git worktree, so your checkout stays as it was, and nothing is pushed until you say so.</dd></div>
-    <div><dt>Messages wait their turn</dt><dd>Type while the agent works. The message is queued and goes out after the current turn.</dd></div>
-    <div><dt>Model, effort and limits</dt><dd>Change them mid-session. Context window and plan limits sit in one overlay, the same numbers the CLI shows.</dd></div>
-    <div><dt>It sees the pull request</dt><dd>A local MCP server gives the agent the review threads, checks and changed files you have open.</dd></div>
-  </dl>
+<section class="pin agent-more" data-k="calm1" data-pin="calm1" data-steps="5" aria-label="Agent workspace details">
+  <div class="stage">
+    <div class="am-text">
+      <p class="ser">PullYard runs the official Claude Code CLI in its own chat, beside the pull request, its files and the branch the agent works on.</p>
+      <dl class="facts">
+        <div data-s="0"><dt>Sessions by project</dt><dd>Each one shows its branch and its pull request. Idle sessions sleep and wake on your next message.</dd></div>
+        <div data-s="1"><dt>You stay in control</dt><dd>You approve tool calls. By default a fix runs in its own git worktree, so your checkout stays as it was, and nothing is pushed until you say so.</dd></div>
+        <div data-s="2"><dt>Messages wait their turn</dt><dd>Type while the agent works. The message is queued and goes out after the current turn.</dd></div>
+        <div data-s="3"><dt>Model, effort and limits</dt><dd>Change them mid-session. Context window and plan limits sit in one overlay, the same numbers the CLI shows.</dd></div>
+        <div data-s="4"><dt>It sees the pull request</dt><dd>A local MCP server gives the agent the review threads, checks and changed files you have open.</dd></div>
+      </dl>
+    </div>
+    <div class="aw" aria-hidden="true">
+      <div class="aw-bar"><i></i><i></i><i></i><b>Agents</b></div>
+      <div class="aw-side">
+        <p>web-app <span>3</span></p>
+        <ul><li class="now"><b>Address review comments</b><em><svg><use href="#a-commit"/></svg>fix/search-debounce</em><span>#482</span><u>Active</u></li><li><b>Keep file headers pinned</b><em><svg><use href="#a-commit"/></svg>feat/pin-headers</em><span>#479</span><u>Sleeping</u></li><li><b>Retry failed page loads</b><em><svg><use href="#a-commit"/></svg>fix/page-retry</em><span>#476</span><u>Sleeping</u></li></ul>
+        <p>api <span>1</span></p>
+        <ul><li><b>Add retry to webhook sender</b><em><svg><use href="#a-commit"/></svg>feat/webhook-retry</em><span>#488</span><u>Sleeping</u></li></ul>
+      </div>
+      <div class="aw-main">
+        <div class="aw-head"><b>web-app</b><em><svg><use href="#a-commit"/></svg>fix/search-debounce</em><u>Active</u></div>
+        <div class="aw-view" data-s="0"><p class="mine">Address the 2 unresolved comments on #482.</p><p>Both comments are addressed in the worktree. The search tests pass.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>Edit</b>src/search/useSearch.ts</p></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>Bash</b>Run the search tests</p></div></div>
+        <div class="aw-view" data-s="1"><p>Each new query now cancels the previous request. Next I'll run the search tests.</p><div class="tool ask"><p><svg><use href="#a-agent"/></svg><b>Bash</b>Run the search tests</p><code>$ npm test -- search</code><div><small>Claude wants to run a command</small><span class="yes">Allow</span><span class="nope">No, tell Claude what to do instead…</span><span class="deny">Deny</span></div></div></div>
+        <div class="aw-view" data-s="2"><p>Next I'll run the search tests.</p><div class="tool"><p><i class="spin"></i><b>Bash</b>Run the search tests</p><code>$ npm test -- search</code></div><p class="mine late">Then add a test for the aborted request.</p><p class="queued">Queued — sends when Claude finishes <span>Cancel</span></p></div>
+        <div class="aw-view" data-s="3"><div class="use"><p><b>Context window</b><span>84.2k / 200.0k (42%)</span></p><i style="--v:.42"></i><p><span>Compact session</span></p></div><div class="use"><p><b>Your usage limits</b></p><p>Session limit<span>Resets in 2 hr 14 min</span><b>38%</b></p><i style="--v:.38"></i><p>Weekly · all models<span>Resets Mon 09:00</span><b>21%</b></p><i style="--v:.21"></i></div></div>
+        <div class="aw-view" data-s="4"><p>I'll read the open review threads first.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>threads</b>acme/web-app#482</p><code>1. src/search/useSearch.ts:12
+   @mira: Cancel the previous request here.
+2. src/search/useSearch.ts:15
+   @jonas: An aborted request clears the spinner.</code></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>checks</b>acme/web-app#482</p><code>- [failure] unit · required
+- [success] lint · required</code></div></div>
+        <div class="aw-in"><p><span class="i0">Ask Claude or describe a task…</span><span class="i1">Message will be queued…</span></p><div><span>Ask</span><span>Default (recommended)</span><span>effort</span><i></i><b><svg><use href="#i-arrow"/></svg></b></div></div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="s-try" id="try" data-k="try" aria-labelledby="try-title">
@@ -621,12 +647,12 @@
   <div class="stage">
     <div class="board-head"><h2 id="board-title" class="loud"><span class="cond">Your board,</span> <span class="ser">next to the diff.</span></h2><p>GitHub Projects open as a board in PullYard. Group cards by any field, filter them, drag a card to another column.</p></div>
     <div class="track">
-      <div class="col"><h3>Todo <i>2</i></h3><div class="slot"></div><article><b>Pin file headers</b><span>#479 · diff</span></article><article><b>Retry failed page loads</b><span>#476 · bug</span></article></div>
-      <div class="col"><h3>In progress <i>2</i></h3><div class="slot"></div><article><b>Add retry to webhook sender</b><span>#488 · backend</span></article><article><b>Flatpak runtime bump</b><span>#485 · linux</span></article></div>
-      <div class="col"><h3>In review <i>2</i></h3><div class="slot"></div><article><b>Group agent sessions by branch</b><span>#491 · agents</span></article><article><b>Changes since last review</b><span>#480 · diff</span></article></div>
-      <div class="col"><h3>Done <i>2</i></h3><div class="slot"></div><article><b>Drafts survive a restart</b><span>#470 · 2.15</span></article><article><b>Queue agent messages</b><span>#481 · agents</span></article></div>
-      <article class="mover"><b>Debounce search queries</b><span>#482 · performance</span></article>
+      <div class="col c-todo"><h3>Todo</h3><article><b>Pin file headers</b><span>#479 · diff</span></article><div class="slot"><i></i></div><article><b>Retry failed page loads</b><span>#476 · bug</span></article></div>
+      <div class="col c-prog"><h3>In progress</h3><article><b>Add retry to webhook sender</b><span>#488 · backend</span></article><div class="slot"><i></i></div><article><b>Flatpak runtime bump</b><span>#485 · linux</span></article></div>
+      <div class="col c-rev"><h3>In review</h3><article><b>Group agent sessions by branch</b><span>#491 · agents</span></article><div class="slot"><i></i></div><article><b>Changes since last review</b><span>#480 · diff</span></article></div>
+      <div class="col c-done"><h3>Done</h3><article><b>Drafts survive a restart</b><span>#470 · 2.15</span></article><div class="slot"><i></i><article class="load"><b>Debounce search queries</b><span>#482 · performance</span></article></div><article><b>Queue agent messages</b><span>#481 · agents</span></article></div>
     </div>
+    <div class="crane" aria-hidden="true"><i class="rope"></i><article class="load"><b>Debounce search queries</b><span>#482 · performance</span></article></div>
   </div>
 </section>
 
@@ -702,6 +728,7 @@
       <button type="button" role="tab" id="tab-linux" aria-controls="os-linux" aria-selected="false" tabindex="-1" data-os-tab="linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
     </div>
 
+    <div class="lane" aria-hidden="true"><i class="rail"></i><i class="run"></i><i class="stop"></i><i class="stop"></i><i class="stop"></i><span class="rider"><i></i><img src="icon.svg" width="44" height="44" alt=""></span></div>
     <div class="os-panel" id="os-mac" role="tabpanel" aria-labelledby="tab-mac" data-os-panel="mac">
       <div class="os-main">
         <ol class="steps">
@@ -723,11 +750,12 @@
     <div class="os-panel" id="os-windows" role="tabpanel" aria-labelledby="tab-windows" data-os-panel="windows" hidden>
       <div class="os-main">
         <ol class="steps">
-          <li><b>Download</b><span>Setup for x64 or ARM64. Installs for you only, no admin rights.</span></li>
-          <li data-first><b>Run the setup</b><span>If SmartScreen appears, choose More info → Run anyway. Once.</span></li>
-          <li><b>Or go portable</b><span>Unzip the portable build anywhere and run PullYard.exe.</span></li>
+          <li><b>Download</b><span>A setup for x64 or ARM64.</span></li>
+          <li data-first><b>Run the setup</b><span>Installs for you only, no admin rights. If SmartScreen appears, choose More info → Run anyway. Once.</span></li>
+          <li><b>Open PullYard</b><span>The setup can start it for you, and it is in the Start menu.</span></li>
         </ol>
         <div class="cmds">
+          <p>Rather not install? Unzip the portable build anywhere and run PullYard.exe.</p>
           <div class="cmd"><span>Portable</span><code>Expand-Archive .\PullYard-windows-x64-portable.zip -DestinationPath .\PullYard</code><button type="button" data-copy="Expand-Archive .\PullYard-windows-x64-portable.zip -DestinationPath .\PullYard" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         </div>
       </div>
@@ -743,14 +771,15 @@
     <div class="os-panel" id="os-linux" role="tabpanel" aria-labelledby="tab-linux" data-os-panel="linux" hidden>
       <div class="os-main">
         <ol class="steps">
-          <li><b>.deb package</b><span>Ubuntu 24.04 or later, Debian and derivatives. apt pulls in GTK 4 and libadwaita.</span></li>
-          <li><b>Flatpak</b><span>Any distribution. The GNOME 50 runtime comes from Flathub, so add that remote first.</span></li>
-          <li><b>Tarball</b><span>Portable build for GTK 4.14+. Installs to ~/.local and updates itself.</span></li>
+          <li><b>Download</b><span>The Flatpak runs on any distribution. ARM64 builds are on the release page.</span></li>
+          <li><b>Add Flathub, install</b><span>The GNOME 50 runtime comes from Flathub, so add that remote first. Once.</span></li>
+          <li><b>Open PullYard</b><span>It is listed with your other apps.</span></li>
         </ol>
         <div class="cmds">
-          <div class="cmd"><span>.deb</span><code>sudo apt install ./pullyard_*.deb</code><button type="button" data-copy="sudo apt install ./pullyard_*.deb" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
           <div class="cmd" data-first><span>Flathub, once</span><code>flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code><button type="button" data-copy="flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo" aria-label="Copy Flathub command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
           <div class="cmd"><span>Flatpak</span><code>flatpak install --user PullYard-linux-x86_64.flatpak</code><button type="button" data-copy="flatpak install --user PullYard-linux-x86_64.flatpak" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          <p>Rather not use Flatpak? The .deb is for Ubuntu 24.04 or later, Debian and derivatives; apt pulls in GTK 4 and libadwaita. The tarball needs GTK 4.14+, installs to ~/.local and updates itself.</p>
+          <div class="cmd"><span>.deb</span><code>sudo apt install ./pullyard_*.deb</code><button type="button" data-copy="sudo apt install ./pullyard_*.deb" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
           <div class="cmd"><span>Tarball</span><code>tar xzf PullYard-linux-x86_64.tar.gz &amp;&amp; ./PullYard-linux-x86_64/install.sh</code><button type="button" data-copy="tar xzf PullYard-linux-x86_64.tar.gz &amp;&amp; ./PullYard-linux-x86_64/install.sh" aria-label="Copy command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         </div>
       </div>

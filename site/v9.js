@@ -144,7 +144,7 @@
   var W = 0, H = 0, CH = 1, A = 1, AC = 1, small = false, keys = [], pins = [], y = window.scrollY, sy = y, docH = 1, linkB = 1;
   var by = {}, seaL = 0.16, slitHor = 0.46, slitY = 0;
   $$("[data-k]").forEach(function (el) { by[el.getAttribute("data-k")] = { el: el, top: 0, h: 0 }; });
-  var CUTS = { flow: [0.16, 0.355, 0.54, 0.725, 0.91], loop: [0.20, 0.38, 0.68], tabs: [0.46], board: [0.30, 0.63, 0.96] };
+  var CUTS = { flow: [0.16, 0.355, 0.54, 0.725, 0.91], loop: [0.20, 0.38, 0.68], tabs: [0.46], calm1: [0.19, 0.39, 0.60, 0.81] };
   $$("[data-pin]").forEach(function (el) {
     var name = el.getAttribute("data-pin");
     pins.push({ el: el, name: name, cuts: CUTS[name], parts: $$("[data-s]", el), at: -9, sec: by[el.getAttribute("data-k")] });
@@ -179,12 +179,12 @@
 
   var hostList = $$("[data-hosts] li"), hostTop = 0, beamY = 0, chips = $$("[data-chips] span"), chipW = [];
   var one = $("[data-one]"), shot = $("img", one), drops = $$("[data-drop]"), many = $("[data-many]"), shade = $(".hero-shade"), mirror = $("[data-mirror]");
-  var mover = $(".mover"), track = $(".track"), cols = $$(".track .col"), colW = 0, moverY = 0;
+  var crane = $(".crane"), rope = $(".rope"), track = $(".track"), cols = $$(".track .col"), slots = $$(".slot i"), colW = 0, ropeH = 1, bay = { x: 0, v: 0, at: 0, on: false };
   var veil = $("[data-veil]"), wholeT = $("#flow-title"), figs = [$("[data-glass]")].concat($$(".flow-steps figure")), plane = [], stops = [];
-  var edge = $("[data-edge]"), wipes = {}, deskF = $(".desk-frame"), tabRow = $(".os-tabs"), osBtn = null;
+  var edge = $("[data-edge]"), wipes = {}, deskF = $(".desk-frame");
   $$("[data-w]").forEach(function (el) { wipes[el.getAttribute("data-w")] = { a: el, b: el.firstElementChild, w: 0, x: 0 }; });
   var logs = $$("[data-log] li"), sum = $$(".story blockquote p")[1], words = $("[data-word]");
-  var frame0 = { l: 0, t: 0, w: 1, h: 1 }, R = { x0: 0, y0: 0, x1: 1, y1: 1 }, spine = { top: 0, h: 1, x: 0, stop: 0.3 }, rowY = 0, rowX = 1;
+  var frame0 = { l: 0, t: 0, w: 1, h: 1 }, R = { x0: 0, y0: 0, x1: 1, y1: 1 }, spine = { top: 0, h: 1, x: 0, stop: 0.3 };
   var seat = chips.map(function (c, i) { var side = i % 2 ? 1 : -1, k = (i * 5 % 14) / 13; return [-0.92 + 1.84 * k, side * (0.58 + 0.26 * ((i * 3 % 7) / 6)), (i % 5 - 2) * 2.4]; });
   var lampT = 1;
   (function () { var c = rows.boat.col, n = c.length / 4; for (var i = 0; i < n; i++) if (c[i * 4] > 0 && c[i * 4 + 1] / c[i * 4] > 0.78 && c[i * 4 + 1] / c[i * 4] < 0.82) { lampT = i / (n - 1); break; } })();
@@ -224,12 +224,11 @@
     add("loop", 0.70, lo, { main: 0.4, y: ly, scale: ls, yaw: 0, tint: mixc(WARM, LEAF, 0.4), lag: 0 });
     add("loop", 0.88, lo, { main: 0.4, y: ly, scale: ls, yaw: -0.14, tint: LEAF, lag: 0 });
     add("loop", 1, lo, { main: 0.4, y: ly, scale: ls, yaw: -0.14, tint: LEAF, lag: 0 });
-    add("calm1", 0.06, lo, { main: 0.2, y: ly, scale: ls * 3.6, gain: 0.2, yaw: -0.1, tint: LEAF, lag: 0 });
-    add("calm1", 0.19, lo, { hor: 30 / H, main: 0.1, y: ly, scale: ls * 8, gain: 0, yaw: -0.1, tint: LEAF, lag: 0 });
-    add("calm1", 0.20, "macro", { hor: 30 / H, main: 0.1, gain: 0, thick: 1, count: 6, x: 0.9, y: 0.3, tint: LEAF });
-    add("calm1", 0.40, "macro", { hor: 30 / H, main: 0.1, gain: 0.06, thick: 1, count: 6, x: 0.3, y: 0.2, tint: BLUE });
-    add("calm1", 0.66, "macro", { hor: 30 / H, main: 0.1, gain: 0.06, thick: 1, count: 6, x: -0.3, y: -0.1, tint: DUSK });
-    add("calm1", 1.0, "macro", { hor: 30 / H, main: 0.1, gain: 0, thick: 1, count: 6, x: -1.2, y: -0.1, tint: BLUE });
+    if (pinned) {
+      add("calm1", -0.94, lo, { main: 0.3, y: ly, scale: ls * 1.5, gain: 0.5, yaw: -0.1, tint: LEAF, lag: 0 });
+      add("calm1", -0.70, lo, { hor: 0.09, main: 0.4, y: ly, scale: ls * 4, gain: 0, yaw: -0.1, tint: LEAF, lag: 0 });
+      add("calm1", -0.68, "rest", { hor: 0.09, main: 0.4, gain: 0 }); add("calm1", 1, "rest", { hor: 0.09, main: 0.4, gain: 0 });
+    } else { add("calm1", 0.2, "rest", { hor: 30 / H, main: 0.1, gain: 0 }); add("calm1", 0.9, "rest", { hor: 30 / H, main: 0.1, gain: 0 }); }
     add("try", 0.5, "calm", { main: 0.35, gain: 0 });
     var ks = small ? 0.62 : 1, rw = (R.x1 - R.x0), rh = (R.y1 - R.y0), sc = rw * AC, rx = (R.x0 + R.x1 - 1) * AC, ys = rh / sc, v = small ? "v" : "";
     var slit = { hor: slitHor, x: rx, y: slitY * 2 - 1, scale: sc, ys: ys, main: 0, stars: 0, tint: NIGHT, gain: 0.42, count: 14 };
@@ -243,7 +242,7 @@
     add("tabs", 0.88, "frame" + v, open);
     add("tabs", 1, "frame" + v, { hor: slitHor, x: rx, y: R.y0 + R.y1 - 1, scale: sc, ys: ys, main: 0.5, stars: 0, tint: BLUE, gain: 0, lag: 0 });
     add("calm2", 0.95, "rest", { hor: 0.24, gain: 0, main: 0.5 });
-    if (by.board.h) { add("board", 0, "rest", { gain: 0, main: 0.5, tint: DUSK }); add("board", 1, "rest", { gain: 0, main: 0.5, tint: DUSK }); }
+    if (by.board.h) { add("board", -0.1, "rest", { hor: 0.07, gain: 0, main: 0.6 }); add("board", 1, "rest", { hor: 0.07, gain: 0, main: 0.6 }); }
     add("inside", 0.15, "calm", { hor: 30 / H, main: 0.1, gain: 0, tint: DUSK });
     add("inside", 0.95, "calm", { hor: 30 / H, main: 0.1, gain: 0, tint: DUSK });
     var sp = { gain: 0, hor: 30 / H, main: 0.1, x: spine.x, scale: 1, tint: DUSK, lag: 0, count: 12 };
@@ -289,6 +288,7 @@
     docH = root.scrollHeight;
     linkB = $(".foot-grid").getBoundingClientRect().bottom + window.scrollY;
     colW = cols.length > 1 ? cols[1].offsetLeft - cols[0].offsetLeft : 0;
+    ropeH = rope.offsetHeight;
     if (pinned) {
       var st0 = one.parentElement.getBoundingClientRect(), o = one.getBoundingClientRect();
       frame0 = { l: o.left - st0.left, t: o.top - st0.top, w: o.width, h: o.height };
@@ -305,11 +305,11 @@
     spine.top = by.story.top; spine.h = by.story.h; spine.x = ((lr.left - (small ? 20 : W * 0.045)) / W * 2 - 1) * AC;
     spine.stop = (qs.top + top + qs.height / 2 - spine.top) / spine.h;
     logs.forEach(function (li) { li._y = (li.getBoundingClientRect().top + top + 34 - spine.top) / spine.h; });
-    var tb = tabRow.getBoundingClientRect(); rowY = tb.top + top + tb.height / 2;
+    rideMeasure(top);
     keys = film().filter(function (k) { return by[k.sec].h > 0; });
     keys.forEach(function (k) {
       var s = by[k.sec], pin = pinned && s.el.classList.contains("pin");
-      k.at = pin ? s.top + (s.h - H) * k.p : s.top - H * 0.5 + s.h * k.p;
+      k.at = pin ? s.top + (s.h - H) * (k.sec === "tabs" ? bend(k.p, TA, TB) : k.p) : s.top - H * 0.5 + s.h * k.p;
       if (k.sec === "hero") k.at = H * k.p;
       if (k.sec === "foot") k.at = lerp(by.end.top + by.end.h - H, docH - H, k.p);
       k.row = idx[k.shape];
@@ -322,6 +322,7 @@
   var FIELDS = ["x", "y", "scale", "yaw", "pitch", "hor", "water", "main", "gain", "amp", "stars", "thick", "count", "ys"];
   var st = { t: 0, a: 0, b: 0, m: 0, sky: 1, flow: 1, tint: [0, 0, 0], tint2: [0, 0, 0], edge: -1, soft: 0.34, sun: 0.74, pulse: 0, spark: 0, gp: new Float32Array(6), gg: new Float32Array(6), dr: [-1, 2, 0.05], mdr: [-1, 2, 0.05], tc: [0, 0, 0, 0], tc2: [0, 0, 0, 0], cx: [0, 0.05, 0], wr: [0, 0, 1, 1], day: 0, win: 0, path: 0, head: 0, closed: 0, trio: 0, lag: 1 };
   function pose(at) {
+    if (fold.busy) at = by.tabs.top + bend(fold.e, TA, TB) * (by.tabs.h - H);
     var i = 0, g, c;
     while (i < keys.length - 2 && keys[i + 1].at <= at) i++;
     var a = keys[i], b = keys[i + 1], p = cl((at - a.at) / Math.max(1, b.at - a.at), 0, 1), e = p * p * (3 - 2 * p);
@@ -333,11 +334,13 @@
     st.head = st.closed = st.trio = st.spark = st.day = st.win = st.path = 0; st.pulse = -9; st.cx[2] = 0; st.tc[3] = st.tc2[3] = 0; st.edge = -1;
     if (!pinned) { if (st.a !== idx.hero) st.gain *= at > by.tabs.top - H * 0.6 && at < by.calm2.top + by.calm2.h ? 0.5 * (1 - ss(by.tabs.top - H * 0.45, by.tabs.top - H * 0.15, at)) : at > by.end.top - H * 0.6 ? 0.45 * (1 - ss(by.end.top + by.end.h - H * 0.9, by.end.top + by.end.h - H * 0.4, at)) : 0.5; storyPose(); return; }
     var real = y;
+    if (at > by.calm1.top - H && at < by.try.top + H * 0.3) factPose(prog("calm1", at));
     if (at < by.hosts.top) flowPose(prog("flow", at));
     else if (at < by.say.top - H * 0.2) hostPose(prog("hosts", at));
     else if (at < by.loop.top - H * 0.5) sayPose(prog("say", at));
     else if (at < by.loop.top + by.loop.h + H * 0.2) loopPose(prog("loop", at));
     else if (at > by.tabs.top - H && at < by.calm2.top + by.calm2.h + H) tabsPose(at, real);
+    else if (bay.on) boardPose(ss(-0.3, -0.05, bay.q) * (1 - ss(1, 1.05, bay.q)));
     else if (at > by.end.top - H * 0.6) endPose(prog("end", at));
     storyPose(real);
     installPose(real);
@@ -388,14 +391,35 @@
     var cross = Math.max(1 - Math.abs(q - 0.34) / 0.07, 1 - Math.abs(q - 0.70) / 0.07, 0);
     st.gain *= 1 + 0.35 * cross;
   }
+  var TA = [0, 0.27, 0.445, 0.54, 0.70, 1], TB = [0, 0.189, 0.469, 0.569, 0.769, 1];
+  function bend(v, A, B) {
+    if (v <= 0 || v >= 1) return v;
+    var i = 0;
+    while (v > A[i + 1]) i++;
+    return lerp(B[i], B[i + 1], (v - A[i]) / (A[i + 1] - A[i]));
+  }
+  var fold = { e: -9, busy: false };
+  function foldMove(ms) {
+    var T = by.tabs, g = bend(prog("tabs", sy), TB, TA);
+    if (!pinned || g < -0.6 || y > T.top + T.h + H * 0.3 || fold.e < -0.6) { fold.e = g; fold.busy = false; return false; }
+    var e = fold.e, d = g - e, dt = Math.min(ms, 50);
+    if (e > 1 && g > 1 || e < 0.27 && g < 0.27) { fold.e = g; fold.busy = false; return false; }
+    if (d > 0 && e < 0.335 && g > 0.42) { e = 0.335; d = g - e; }
+    if (d < 0 && e > 1) { e = 1; d = g - e; }
+    var top = dt * (d > 0 ? (e < 0.445 ? 0.110 / 200 : 0.555 / 420) : (e > 0.445 ? 0.555 / 300 : 0.110 / 170));
+    fold.busy = Math.abs(d) > top;
+    fold.e = fold.busy ? e + (d > 0 ? top : -top) : g;
+    return fold.busy;
+  }
   function slitOpen(q) { return trav((q - 0.54) / 0.16); }
   function dayAt(at, real) {
-    var T = by.tabs, q = prog("tabs", at);
+    var T = by.tabs, q = fold.e;
     if (real > T.top + T.h - H - 2) return 1;
     return cl((q - 0.885) / 0.10, 0, 1);
   }
   function tabsPose(at, real) {
-    var T = by.tabs, V = by.calm2, q = prog("tabs", at), open = slitOpen(q), end = T.top + T.h - H, off = dayAt(at, real) >= 1 ? 0 : Math.max(0, real - end) / CH;
+    var T = by.tabs, V = by.calm2, q = fold.e, open = slitOpen(q), end = T.top + T.h - H, off = dayAt(at, real) >= 1 ? 0 : Math.max(0, real - end) / CH, up = fold.busy ? Math.min(0, real - T.top) / CH : 0;
+    off += up;
     if (!root.classList.contains("lit") || !pinned) { if (q > (pinned ? 0.5 : 0.3)) st.gain = 0; return; }
     st.win = q > 0.545 && off < 1 ? 1 : 0;
     if (st.a === st.b) st.m = 0;
@@ -403,6 +427,8 @@
     st.wr[0] = R.x0; st.wr[2] = R.x1; st.wr[1] = lerp(slitY, R.y0, open) + off; st.wr[3] = lerp(slitY, R.y1, open) + off;
     st.day = dayAt(at, real);
     st.path = st.win ? ss(0.10, 0.9, open) * (1 - st.day) * (1 - 0.6 * ss(0.77, 0.84, q)) : 0;
+    st.y += 2 * up;
+    if (fold.busy && real > end) { st.gain = 0; }
     st.edge = 1 - (V.top + V.h - real) / CH;
     if (st.edge > 1.05) { st.day = st.win = 0; }
   }
@@ -425,15 +451,66 @@
   function installPose(real) {
     var I = by.install;
     if (real < I.top - H || real > I.top + I.h) return;
-    solo(idx.three); st.x = 0;
-    var k = osAt(), run = timed("run", tw.run ? tw.run.g : 1, 650, 1);
-    st.trio = 1; st.y = 1 - 2 * (rowY - real) / CH; st.scale = 1; st.gain = 0.10;
-    for (var g = 0; g < 6; g++) { var n = Math.floor(g / 2); st.gg[g] = 0.16 + 0.84 * timed("os" + n, k === n ? 1 : 0, 420); }
-    st.dr[1] = 0.2 + 0.8 * ss(H * 1.05, H * 0.6, rowY - real); st.dr[2] = 0.1;
-    if (run > 0 && run < 1) { st.pulse = lerp(0.15, 0.95, outc(run)); st.spark = 0.25 * Math.sin(Math.PI * run); }
+    if (ride.up || !pinned) return;
+    solo(idx.rest); st.x = 0;
+    st.y = 1 - 2 * (ride.top - real) / CH;
+    var t = ((ride.left + ride.head) / W * 2 - 1) * AC / 5 + 0.5;
+    st.dr[1] = t; st.dr[2] = 0.03; st.tint = mixc(BLUE, LEAF, ride.go); st.gain = 0.5 * cl(ride.v / 0.08, 0, 1);
+    if (ride.v < 1) { st.pulse = t; st.spark = 0.35 * (1 - ride.go); }
   }
-  var osBtn = $$(".os-tabs button");
-  function osAt() { var s = osBtn; for (var i = 0; i < s.length; i++) if (s[i].getAttribute("aria-selected") === "true") return i; return 0; }
+  var lane = $(".lane"), rail = $(".rail"), runL = $(".run"), stopsL = $$(".stop"), rider = $(".rider"), osBtn = $$(".os-tabs button");
+  var ride = { v: motion ? 0 : 1, on: !motion, pts: [], a: 0, len: 1, up: false, top: 0, h: 0, x: 0, steps: [] };
+  function rideMeasure(top) {
+    var pan = $(".os-panel:not([hidden])"), li = $$(".steps li", pan), box = lane.getBoundingClientRect();
+    ride.up = W < 1000; ride.steps = li;
+    var o = $(".steps", pan).getBoundingClientRect(), w = lane.offsetParent.getBoundingClientRect(), side = $(".os-side", pan).getBoundingClientRect();
+    ride.pts = li.map(function (el) { var b = el.getBoundingClientRect(); return ride.up ? b.top - w.top + 14 : b.left - box.left + 22; });
+    ride.x = ride.up ? o.left - w.left + 18 : 0;
+    ride.a = ride.up ? ride.pts[0] : 0;
+    ride.len = ride.up ? ride.pts[2] - ride.pts[0] : box.width;
+    ride.end = ride.up ? ride.pts[2] : side.right - box.left;
+    ride.top = (ride.up ? o.top : box.top + 63) + top; ride.left = box.left;
+    rail.style.transform = ride.up ? "translate3d(" + (ride.x - 1) + "px," + ride.a.toFixed(1) + "px,0) scaleY(" + ride.len.toFixed(1) + ")" : "none";
+    stopsL.forEach(function (el, i) { el.style.transform = ride.up ? "translate3d(" + ride.x + "px," + ride.pts[i].toFixed(1) + "px,0)" : "translate3d(" + ride.pts[i].toFixed(1) + "px,62px,0)"; });
+    runL._t = rider._t = null;
+    rideDraw();
+  }
+  var LEGS = [0.10, 0.18, 0.42, 0.50, 0.76];
+  function rideDraw() {
+    var v = ride.v, p = ride.pts, s = ride.up ? p[0] - 0.01 : -60, f = v < LEGS[0] ? lerp(s, p[0], outc(v / LEGS[0])) : v < LEGS[1] ? p[0] : v < LEGS[2] ? lerp(p[0], p[1], trav((v - LEGS[1]) / (LEGS[2] - LEGS[1]))) : v < LEGS[3] ? p[1] : lerp(p[1], p[2], trav((v - LEGS[3]) / (LEGS[4] - LEGS[3])));
+    ride.at = f;
+    ride.go = cl((v - 0.80) / 0.14, 0, 1);
+    var head = Math.max(0, lerp(f, ride.end, outc(ride.go)));
+    if (ride.up) {
+      put(rider, "translate3d(" + ride.x + "px," + f.toFixed(1) + "px,0)");
+      put(runL, "translate3d(" + (ride.x - 1) + "px," + ride.a.toFixed(1) + "px,0) scaleY(" + Math.max(0, f - ride.a).toFixed(1) + ")");
+    } else {
+      put(rider, "translate3d(" + f.toFixed(1) + "px,62px,0)", cl(v / 0.06, 0, 1));
+      put(runL, "scaleX(" + (head / ride.len).toFixed(4) + ")");
+    }
+    ride.head = head;
+    for (var i = 0; i < 3; i++) flag(ride.steps[i], "lit", v >= [LEGS[0], LEGS[2] - 0.03, LEGS[4] - 0.03][i]);
+    flag(lane, "started-up", v >= 0.90);
+  }
+  function rideMove(ms) {
+    if (!ride.on && y + H * 0.80 > ride.top && y < ride.top) ride.on = true;
+    if (!ride.on || ride.v >= 1) return false;
+    ride.v = Math.min(1, ride.v + Math.min(ms, 50) / 2900);
+    rideDraw();
+    return true;
+  }
+  var BAY = [[0.32, 0.45, 0.72], [1.15, 0.52, 0.08], [0.5, 0.40, 1], LEAF];
+  function boardPose(w) {
+    var k = Math.min(2, Math.floor(bay.x)), land = 1 - bay.up;
+    st.tint = mixc(st.tint, mixc(BAY[k], BAY[k + 1], ss(0.2, 0.8, bay.x - k)), w);
+    st.main *= lerp(1, 0.7 + 1.5 * land, w);
+  }
+  var FACT = [BLUE, [1, 0.62, 0.22], DUSK, [0.25, 0.75, 1], LEAF], fact = { a: 0, b: 0 };
+  function factPose(q) {
+    var w = ss(-0.4, 0, q) * (1 - ss(1, 1.3, q)), f = timed("fact", 0, 1, 620);
+    st.tint = mixc(st.tint, mixc(FACT[fact.b], FACT[fact.a], f), w);
+    st.main *= 1 + 2.4 * f * f * w;
+  }
   function endPose(q) {
     if (st.a !== idx.boat && st.b !== idx.boat) return;
     var d = cl((q - 0.08) / 0.40, 0, 1), l = cl((q - 0.48) / 0.12, 0, 1), sail = timed("sail", q > 0.60 ? 1 : 0, 9000, 900);
@@ -476,7 +553,7 @@
     shade.style.opacity = lerp(small ? 0.55 : W < 1100 ? 0.45 : 0, 1, ss(0.03, 0.17, h)).toFixed(3);
     if (motion && h < 0.3) put(mirror, "translate3d(0," + (real * 1.62).toFixed(1) + "px,0) scaleY(" + (-0.62).toFixed(3) + ")", (1 - cl(h / 0.12, 0, 1)));
     var dock = at > Math.min(linkB - H + 104, docH - H - 3), low = at < H * 0.6, away = drawn && at > E.top - H * 0.3 && at < E.top + E.h - H * 0.35;
-    var day = at > V.top - H * 0.5 && at < V.top + V.h - H * 0.6, text = !pinned || at > by.calm1.top - H * 0.45 && at < by.try.top - H * 0.5 || at > by.inside.top - H * 0.6;
+    var day = at > V.top - H * 0.5 && at < V.top + V.h - H * 0.6, text = !pinned || at > by.calm1.top + by.calm1.h - H * 0.9 && at < by.try.top - H * 0.5 || at > by.inside.top - H * 0.6;
     var wharf = !low && !dock && !day && !away && text;
     flag(body, "ship", away);
     flag(body, "wharf", wharf);
@@ -493,7 +570,9 @@
       if (!p.sec.h) continue;
       var q = (at - p.sec.top) / Math.max(1, p.sec.h - H);
       if (q < -1.2 || q > 2.2) { if (p.near === false) continue; p.near = false; q = q < 0 ? -1.2 : 2.2; } else p.near = true;
-      if (p.cuts) step(p, pick(p, q));
+      if (p.name === "tabs") q = fold.e;
+      if (p.name === "calm1") { if (!root._fast || p.at < 0) { var was = p.at; step(p, pick(p, Math.max(q, 0))); if (was !== p.at) { fact.a = fact.b; fact.b = p.at; if (was >= 0) jump("fact", 1); } } }
+      else if (p.cuts) step(p, pick(p, q));
       if (p.name === "hosts") hostScene(p, q);
       else if (p.name === "flow") flowScene(p, q);
       else if (p.name === "say") sayScene(p, q);
@@ -552,15 +631,16 @@
     flag(by.try.el, "dim", v > 1.62);
   }
   function chipScene(p, q) {
+    var last = by.tabs.top + by.tabs.h - H, keep = fold.busy ? 1 - ss(last - H * 0.24, last - H * 0.04, y) : 1;
     var inn = ss(-0.75, -0.02, q), sl = H * (1 - slitHor), mid = small ? 0.36 : 0.44, wL = frame0.w;
     for (var i = 0; i < chips.length; i++) {
       var s = seat[i], d = trav((q - 0.27 - i * 0.0075) / 0.085), r = 1.5 - 0.5 * inn, slot = (i * 5 % 14 - 6.5) / 14;
       var x = lerp(s[0] * r * W * mid, slot * wL, d), yy = lerp(s[1] * H * 0.5 + H * 0.5 - q * H * 0.05 * (i % 3), sl, d) - H * 0.5;
       var kx = lerp(1, wL / 14 / Math.max(1, chipW[i][0]), d), ky = lerp(1, 0.05, d);
-      put(chips[i], "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px,0) rotate(" + (s[2] * (1 - d)).toFixed(2) + "deg) scale(" + kx.toFixed(3) + "," + ky.toFixed(3) + ")", inn * (1 - ss(0.985, 1, d) * ss(0.44, 0.455, q)));
+      put(chips[i], "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px,0) rotate(" + (s[2] * (1 - d)).toFixed(2) + "deg) scale(" + kx.toFixed(3) + "," + ky.toFixed(3) + ")", inn * keep * (1 - ss(0.985, 1, d) * ss(0.44, 0.455, q)));
     }
     var sq = trav((q - 0.33) / 0.115);
-    put(many, "translate3d(0," + ((sl - H * 0.5) * sq).toFixed(1) + "px,0) scaleY(" + (1 - 0.985 * sq).toFixed(4) + ")", sq >= 1 ? 0 : 1);
+    put(many, "translate3d(0," + ((sl - H * 0.5) * sq).toFixed(1) + "px,0) scaleY(" + (1 - 0.985 * sq).toFixed(4) + ")", sq >= 1 ? 0 : keep);
     var rise = outc((q - 0.825) / 0.06), room = H - frame0.t - frame0.h;
     put(drops[0], "translate3d(0," + (frame0.h * 0.27).toFixed(1) + "px,0)", ss(0.655, 0.70, q) * (1 - ss(0.755, 0.79, q)));
     put(drops[1], "translate3d(0," + lerp(-dropH, Math.max(2, (room - 92 - dropH) * 0.5), rise).toFixed(1) + "px,0)", rise > 0 ? 1 : 0);
@@ -569,14 +649,40 @@
     flag(p.el, "shot", q > 0.875);
     flag(p.el, "day", dayAt(at0, y) >= 0.3);
   }
+  function bayGoal(q) {
+    var v = cl((q - 0.06) / 0.80, 0, 1) * 3, k = Math.min(2, Math.floor(v));
+    bay.pre = v - k > 0.36 && v - k < 0.55;
+    return k + ss(0.43, 0.95, v - k);
+  }
+  function bayMove(ms) {
+    var g = bay.goal, d = g - bay.x;
+    if (!bay.on || Math.abs(d) < 0.0005 && Math.abs(bay.v) < 0.002) { bay.x = g; bay.v = 0; return false; }
+    var dt = Math.min(ms, 22) / 1000, top = 2.8 + 1.4 * cl(Math.abs(d) - 0.9, 0, 1), want = cl(d * 12, -top, top);
+    if (bay.q > 1.02 && d > 0.3 && (sy !== shown || bay.q > 1.15)) { if (bay.v === 0) return false; want = 0; if (bay.v < 0.05) { bay.v = 0; return true; } }
+    bay.v += (want - bay.v) * (1 - Math.exp(-18 * dt));
+    var n = bay.x + bay.v * dt;
+    if ((g - n) * d < 0) { n = g; bay.v = 0; }
+    bay.x = n;
+    return true;
+  }
   function boardScene(p, q) {
-    var v = cl(q, 0, 0.9999) / 0.32, k = Math.min(2, Math.floor(v)), f = cl((v - k) / 0.75, 0, 1), up = ss(0, 0.15, f) * (1 - ss(0.88, 1, f)), c = trav((f - 0.08) / 0.84);
-    var x = (k + c) * colW, dir = Math.sin(Math.PI * cl(c, 0, 1));
-    put(mover, "translate3d(" + x.toFixed(1) + "px," + (-14 * up - 22 * dir).toFixed(1) + "px,0) rotate(" + (1.6 * dir).toFixed(2) + "deg) scale(" + (1 + 0.02 * up).toFixed(4) + ")");
-    flag(mover, "held", up > 0.3);
-    var over = q <= 0 ? 0 : c > 0.45 ? k + 1 : k, left = q <= 0 ? 0 : c > 0.62 ? k + 1 : k;
-    cols.forEach(function (el, n) { flag(el, "has", n === over || n === left && left !== over && c < 0.62); flag(el, "in", n === left); });
-    if (small) put(track, "translate3d(" + (-x).toFixed(1) + "px,0,0)");
+    bay.q = q; bay.goal = bayGoal(q);
+    var on = q > -0.5 && q < 1.5;
+    if (on !== bay.on) { bay.on = on; if (on) { bay.x = q < 0.5 ? 0 : 3; bay.v = 0; } }
+    bayDraw();
+  }
+  function bayDraw() {
+    var x = bay.x, n = Math.round(x), off = Math.abs(x - n), go = off > 0.03 && !(n === 3 && off < 0.05) || Math.abs(bay.v) > 0.6 || bay.pre;
+    var free = n === 3 && !go && bay.q > 0.90;
+    bay.up = timed("lift", go ? 1 : 0, 180, 220); bay.n = n;
+    var up = ss(0, 1, bay.up), let0 = timed("free", free ? 1 : 0, 700, 420), away = let0 * let0;
+    put(track, "translate3d(" + (-x * colW).toFixed(1) + "px,0,0)");
+    put(crane, "translate3d(0," + (-32 * up).toFixed(1) + "px,0)");
+    put(rope, "translate3d(0," + (-away * ropeH).toFixed(1) + "px,0)", ropeH < H * 0.5 ? 1 - ss(0, 0.6, let0) : 1);
+    for (var i = 0; i < 4; i++) {
+      put(cols[i], "", 1 - 0.62 * Math.min(1, Math.abs(i - x)));
+      put(slots[i], "", i === n ? 1 - up : 0);
+    }
   }
   function storyScene(real) {
     var s = by.story;
@@ -586,7 +692,7 @@
     logs.forEach(function (li) { flag(li, "in", hd >= Math.min(0.96, li._y)); });
   }
   function unpin() {
-    figs.concat([one, shot, many, mover, track, veil, edge, wholeT], drops, chips, hostList).forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el._t = el._o = null; });
+    figs.concat([one, shot, many, crane, rope, track, veil, edge, wholeT], drops, chips, hostList, cols, slots).forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el._t = el._o = null; });
     for (var n in wipes) [wipes[n].a, wipes[n].b].forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el._t = el._o = null; });
   }
 
@@ -627,9 +733,12 @@
     sy = Math.abs(far) > H * 2.5 ? y : Math.abs(far) < 0.3 ? y : sy + far * (1 - Math.exp(-(14 + 34 * Math.min(1, Math.abs(far) / H)) * dt));
     var live = advance(ms), sp = fresh ? 0 : Math.abs(y - lastV) / Math.max(8, ms) * 1000 / H;
     lastV = y;
-    if (pinned) flag(root, "fast", sp > 2.5 || root._fast && sp > 1.2);
+    if (pinned) { var quick = root._fast; flag(root, "fast", sp > 2.5 || quick && sp > 1.2); if (quick && !root._fast) force = true; }
+    if (foldMove(ms)) force = true;
+    if (rideMove(ms)) { live = true; quiet = 0; }
     var moving = sy !== shown || force;
     quiet = moving ? 0 : quiet + ms;
+    if (bay.on && (bayMove(ms) || live) && !moving) { bayDraw(); quiet = 0; }
     if (moving) { force = false; scenes(sy); shown = sy; }
     var goal = blurred && quiet > 300 ? 0 : quiet > 17000 ? 0 : 1;
     speed += (goal - speed) * (1 - Math.exp(-(goal ? 6 : 1.6) * dt));
@@ -719,13 +828,12 @@
       setTimeout(function () { measure(); }, 0);
     }
     pins.forEach(function (p) { p.near = true; });
-    $$(".facts div").forEach(function (el, i) { el.classList.add("up"); el.style.setProperty("--dl", (i < 3 ? i : i - 3) * 0.06 + "s"); });
     $$(".versus tr").forEach(function (el, i) { el.style.setProperty("--dl", i * 0.07 + "s"); });
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -12% 0px" });
     $$(".up,.versus table").forEach(function (el) { io.observe(el); });
     var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io2.unobserve(e.target); } }); }, { threshold: 0.45 });
     $$(".ft .ui").concat(words).forEach(function (el) { io2.observe(el); });
-    $$(".os-tabs button").forEach(function (b) { b.addEventListener("click", function () { if (tw.run) { tw.run.v = 0; tw.run.g = 1; } wake(); }); });
+    $$(".os-tabs button").forEach(function (b) { b.addEventListener("click", function () { measure(); ride.v = 0; ride.on = true; rideDraw(); wake(); }); });
     $$(".crop-list img,.crop-diff img,.win-shot img,.one img").forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
     var begin = function () { root.classList.add("go"); };
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('800 100px "Archivo"'), new Promise(function (r) { setTimeout(r, 900); })]).then(begin, begin); else begin();
