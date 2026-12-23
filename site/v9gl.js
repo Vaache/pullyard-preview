@@ -134,7 +134,13 @@ void main(){
     c=mix(c,wt,WA*smoothstep(0.,.003,below));
   }
   vec2 e=(uv-.5)*vec2(1.,.9);c*=1.-VG*dot(e,e)*1.5;
-  if(mo>0.)c=mix(c,morning(u),mo)+mo*(1.-mo)*vec3(.34,.16,.10)*DY.x;
+  if(mo>0.){vec3 d=morning(u);
+    if(DY.z>-.4){float e=smoothstep(DY.z-.02,DY.z+DY.w,u.y);
+      vec3 k=mix(vec3(.13,.14,.24),vec3(.44,.41,.49),smoothstep(.10,.46,e));
+      k=mix(k,vec3(.805,.70,.635),smoothstep(.40,.74,e));
+      d=mix(k,d,smoothstep(.70,.98,e));
+      mo=smoothstep(0.,.42,mo);c=mix(c,d,mo);
+    }else c=mix(c,d,mo)+mo*(1.-mo)*vec3(.34,.16,.10)*DY.x;}
   c+=(h2(gl_FragCoord.xy+fract(T)*37.)-.5)/170.;
   o=vec4(c,mo);
 }`;
@@ -176,10 +182,10 @@ void main(){vec4 x=texture(X,uv);vec3 c=max(x.rgb,0.);c*=1.12*(1.-V.x*smoothstep
       refresh = Math.min(refresh, Math.max(4, pick(win, 0.3)));
       if (wait) return;
       span += ms;
-      if (ms > refresh * 1.7) { jank.push(span); good = 0; }
+      if (ms > Math.max(25, refresh * 1.7)) { jank.push(span); good = 0; }
       while (jank.length && span - jank[0] > 2500) jank.shift();
       if (jank.length > 4 && jank[jank.length - 1] - jank[0] > 300 && g.level < LEVELS.length - 1) { g.level++; return clear(); }
-      if (pick(win, 0.5) > refresh * 1.35) { slow += ms; good = 0; } else { good += ms; slow = 0; }
+      if (pick(win, 0.5) > Math.max(20, refresh * 1.35)) { slow += ms; good = 0; } else { good += ms; slow = 0; }
       if (slow > 1000 && g.level < LEVELS.length - 1) probe = [];
       else if (slow > 2000) g.held = true;
       else if (good > 6000 && g.level > 0 && ups > 0) { ups--; g.level--; clear(); }

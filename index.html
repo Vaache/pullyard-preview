@@ -141,7 +141,7 @@
           "name": "Does PullYard support stacked pull requests?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer that stay on your machine. It does not create or restack branches."
+            "text": "Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer. Notes are stored on your machine and never posted to your git host; the agent can read them when you use it. It does not create or restack branches."
           }
         },
         {
@@ -316,11 +316,11 @@
   <div class="hero-mirror" aria-hidden="true" data-mirror><div><span class="ser">out of the browser.</span></div></div>
   <div class="hero-low">
     <div class="hero-shade" aria-hidden="true"></div>
-    <p class="lead">A native app for code review on macOS, Windows and Linux. Read the diff in a dedicated viewer, hand review feedback to Claude Code, merge when checks pass.</p>
+    <p class="lead">A native app for reviewing GitHub, GitLab and Bitbucket pull requests<span class="wide"> on macOS, Windows and Linux</span>. Read the diff in a dedicated viewer, hand review comments to Claude Code, merge when checks pass.</p>
     <div class="cta">
       <a class="pill pill-xl" href="#install" data-download><svg aria-hidden="true" data-download-icon><use href="#i-apple"/></svg><span data-download-label>Download for macOS</span></a>
       <a class="ul-link" href="https://github.com/pullyard/pullyard" data-repo>Source on GitHub</a>
-      <p class="note"><span data-os-note>macOS 14+, Apple Silicon and Intel. Not notarized yet, so the first launch takes one extra step.</span> Free and open source, MIT.</p>
+      <p class="note"><span data-os-note>macOS 14+, Apple Silicon and Intel. Not notarized yet, so the first launch takes one extra step.</span> Free<span class="wide"> and open source</span>, MIT.</p>
     </div>
   </div>
 </section>
@@ -329,12 +329,12 @@
   <div class="stage">
     <div class="whole" data-s="0">
       <h2 id="flow-title" class="quiet">From review request to merge, without a browser tab.</h2>
-      <figure class="win-shot" data-glass><img src="img/app/v9/window.webp" width="2020" height="1224" alt="The PullYard window: review requests on the left, an open pull request with its diff on the right" decoding="async"></figure>
+      <figure class="win-shot" data-glass><img src="img/app/v9/window.webp" width="2020" height="1224" fetchpriority="low" alt="The PullYard window: review requests on the left, an open pull request with its diff on the right" decoding="async"></figure>
     </div>
     <div class="flow-veil" aria-hidden="true" data-veil></div>
     <ol class="flow-steps">
-      <li data-s="1"><div class="fc"><h3 class="cond">Inbox</h3><p class="fs">Everything waiting for you.</p><p>Every review request for the account you are in, next to your own pull requests. The list refreshes every 30 seconds.</p></div><figure class="crop crop-list"><div class="crop-in"><img src="img/app/v9/list.webp" width="943" height="1080" alt="Review requests list with three pull requests and their status" decoding="async"></div></figure></li>
-      <li data-s="2"><div class="fc"><h3 class="cond">Diff</h3><p class="fs">Read the diff, not the page.</p><p>A dedicated diff viewer with pinned file headers. Come back later and see only what changed since your last review, with risky files flagged.</p></div><figure class="crop crop-diff"><div class="crop-in"><picture><source media="(max-width:760px)" srcset="img/app/v9/diffm.webp" width="1212" height="963"><img src="img/app/v9/diff.webp" width="1618" height="1624" alt="Pull request 482 with changes requested, and a diff of useSearch.ts with a comment from dana between the lines" decoding="async"></picture></div></figure></li>
+      <li data-s="1"><div class="fc"><h3 class="cond">Inbox</h3><p class="fs">Everything waiting for you.</p><p>Every review request for the account you are in, next to your own pull requests. The list refreshes every 30 seconds.</p></div><figure class="crop crop-list"><div class="crop-in"><img src="img/app/v9/list.webp" width="943" height="1080" fetchpriority="low" alt="Review requests list with three pull requests and their status" decoding="async"></div></figure></li>
+      <li data-s="2"><div class="fc"><h3 class="cond">Diff</h3><p class="fs">Read the diff, not the page.</p><p>A dedicated diff viewer with pinned file headers. Come back later and see only what changed since your last review, with risky files flagged.</p></div><figure class="crop crop-diff"><div class="crop-in"><picture><source media="(max-width:760px)" srcset="img/app/v9/diffm.webp" width="1212" height="963"><img src="img/app/v9/diff.webp" width="1618" height="1624" fetchpriority="low" alt="Pull request 482 with changes requested, and a diff of useSearch.ts with a comment from dana between the lines" decoding="async"></picture></div></figure></li>
       <li data-s="3"><div class="fc"><h3 class="cond">Agent</h3><p class="fs">Hand it to Claude Code.</p><p>The unresolved comments go to the official Claude Code CLI, in a separate git worktree. You approve tool calls and read a diff for every edit.</p></div><figure class="crop panel crop-agent" role="img" aria-label="Claude Code reads the comment, edits useSearch.ts, runs the search tests and commits, without pushing"><div class="crop-in"><div class="pn-h"><img src="icon.svg" width="18" height="18" alt=""><b>Fix with agent</b><code>fix/search-debounce</code></div><div class="pn-chat"><p class="you">1 unresolved comment on useSearch.ts. Fix it, add a test, commit. Don't push.</p><p class="out">I'll debounce the query and cancel the previous request.</p><p class="out tool"><i>Edited</i>src/search/useSearch.ts <em>+2</em></p><p class="out tool"><i>Ran</i>npm test search <em>14 passed</em></p></div></div></figure></li>
       <li data-s="4"><div class="fc"><h3 class="cond">Checks</h3><p class="fs">See what still blocks it.</p><p>Approvals, code owners, required checks, open threads and conflicts, each with the action that clears it. A failing log can go to the agent too.</p></div><figure class="crop panel crop-checks" role="img" aria-label="Merge requirements clearing one by one: conversations, approvals, required checks, no conflicts"><div class="crop-in"><div class="pn-h"><b>Merge requirements</b><code>#482</code></div><ul class="pn-req"><li class="flip no"><span class="rq was"><svg aria-hidden="true"><use href="#a-x"/></svg><b>1 unresolved conversation</b></span><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>All conversations resolved</b></span></li><li class="flip no"><span class="rq was"><svg aria-hidden="true"><use href="#a-x"/></svg><b>1 of 2 required approvals</b></span><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>2 of 2 required approvals</b></span></li><li><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>No conflicts with main</b></span></li><li class="flip wait"><span class="rq was"><svg aria-hidden="true"><use href="#a-dot"/></svg><b>Waiting for 1 required check</b></span><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>All 6 required checks passed</b></span></li></ul></div></figure></li>
       <li data-s="5"><div class="fc"><h3 class="cond">Merge</h3><p class="fs">You merge. It ships.</p><p>Merge from the same window once the checklist is clear. Stacked pull requests show as one chain, so you see which layer still needs you.</p></div><figure class="crop panel crop-merged" role="img" aria-label="Pull request 482 merged into main, with two more pull requests stacked on it"><div class="crop-in"><div class="pn-top"><p>Debounce search queries <em>#482</em></p><div class="pn-ban"><svg aria-hidden="true"><use href="#a-pr"/></svg><b>Merged</b><span>into main</span></div></div><ul class="pn-req pn-stack"><li><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>Debounce search queries</b><em>Merged</em></span></li><li><span class="rq now"><svg aria-hidden="true"><use href="#a-ok"/></svg><b>Cancel stale searches</b><em>Ready</em></span></li><li><span class="rq now is-wait"><svg aria-hidden="true"><use href="#a-dot"/></svg><b>Share the search hook</b><em>In review</em></span></li></ul></div></figure></li>
@@ -346,7 +346,7 @@
 <section class="pin hosts" data-k="hosts" data-pin="hosts" aria-labelledby="hosts-title">
   <div class="stage">
     <ul class="host-list" data-hosts><li>GitHub</li><li>GitHub Enterprise</li><li>GitLab</li><li>Bitbucket</li><li>Gitea</li><li>Forgejo</li></ul>
-    <div class="host-one"><h2 id="hosts-title"><span class="wipe" data-w="hosts"><span class="cond">One app.</span></span></h2><p>Add your GitHub, GitLab, Bitbucket and Gitea accounts and switch between them from the sidebar. Lists refresh every 30 seconds, and a badge in the macOS menu bar or Windows tray counts the reviews waiting for you.</p><p class="fine">Gitea and Forgejo show your lists. Their reviews open in the browser.</p></div>
+    <div class="host-one"><h2 id="hosts-title"><span class="wipe" data-w="hosts"><span class="cond">One app.</span></span></h2><p>Add your GitHub, GitLab, Bitbucket and Gitea accounts and switch between them from the sidebar. Each keeps its own Claude Code sign-in, and you can lock it with a PIN.</p><p class="fine">Gitea and Forgejo show your lists. Their reviews open in the browser.</p></div>
   </div>
 </section>
 
@@ -368,7 +368,7 @@
       <article class="card side-b" data-s="2"><header><b>Claude Code</b><span>in its own worktree</span></header><ul class="commits"><li><code>a41f09c</code>Debounce the query</li><li><code>7be210d</code>Cancel the stale request</li><li><code>e90c3b5</code>Cover it with a test</li></ul><footer><span>3 new commits since Fix with agent</span></footer></article>
       <article class="card ok side-a" data-s="3"><header><i class="av av-d"></i><b>dana</b><span>src/search/useSearch.ts</span></header><p class="was">Fires a request on every keystroke. Debounce it and cancel the old request.</p><p class="reply">Fixed in <code>7be210d</code></p><footer><span class="btn-fake btn-ok">Reply and resolve</span><span class="done"><svg aria-hidden="true"><use href="#i-check"/></svg>Resolved</span></footer></article>
     </div>
-    <ol class="loop-cap"><li data-s="0">A comment comes in.</li><li data-s="1">You hand it over.</li><li data-s="2">The agent commits in its own worktree.</li><li data-s="3">You push, reply and resolve.</li></ol>
+    <ol class="loop-cap"><li data-s="0">A comment comes in.</li><li data-s="1">You hand it over.</li><li data-s="2">The agent commits.</li><li data-s="3">You push, reply and resolve.</li></ol>
   </div>
 </section>
 
@@ -387,21 +387,19 @@
     <div class="aw" aria-hidden="true">
       <div class="aw-bar"><i></i><i></i><i></i><b>Agents</b></div>
       <div class="aw-side">
-        <p>web-app <span>3</span></p>
+        <p>harbor-api <span>3</span></p>
         <ul><li class="now"><b>Address review comments</b><em><svg><use href="#a-commit"/></svg>fix/search-debounce</em><span>#482</span><u>Active</u></li><li><b>Keep file headers pinned</b><em><svg><use href="#a-commit"/></svg>feat/pin-headers</em><span>#479</span><u>Sleeping</u></li><li><b>Retry failed page loads</b><em><svg><use href="#a-commit"/></svg>fix/page-retry</em><span>#476</span><u>Sleeping</u></li></ul>
-        <p>api <span>1</span></p>
+        <p>billing <span>1</span></p>
         <ul><li><b>Add retry to webhook sender</b><em><svg><use href="#a-commit"/></svg>feat/webhook-retry</em><span>#488</span><u>Sleeping</u></li></ul>
       </div>
       <div class="aw-main">
-        <div class="aw-head"><b>web-app</b><em><svg><use href="#a-commit"/></svg>fix/search-debounce</em><u>Active</u></div>
-        <div class="aw-view" data-s="0"><p class="mine">Address the 2 unresolved comments on #482.</p><p>Both comments are addressed in the worktree. The search tests pass.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>Edit</b>src/search/useSearch.ts</p></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>Bash</b>Run the search tests</p></div></div>
+        <div class="aw-head"><b>harbor-api</b><em><svg><use href="#a-commit"/></svg>fix/search-debounce</em><u>Active</u></div>
+        <div class="aw-view" data-s="0"><p class="mine">Address the unresolved comment on #482.</p><p>Fixed in the worktree. The search tests pass.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>Edit</b>src/search/useSearch.ts</p></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>Bash</b>Run the search tests</p></div></div>
         <div class="aw-view" data-s="1"><p>Each new query now cancels the previous request. Next I'll run the search tests.</p><div class="tool ask"><p><svg><use href="#a-agent"/></svg><b>Bash</b>Run the search tests</p><code>$ npm test -- search</code><div><small>Claude wants to run a command</small><span class="yes">Allow</span><span class="nope">No, tell Claude what to do instead…</span><span class="deny">Deny</span></div></div></div>
         <div class="aw-view" data-s="2"><p>Next I'll run the search tests.</p><div class="tool"><p><i class="spin"></i><b>Bash</b>Run the search tests</p><code>$ npm test -- search</code></div><p class="mine late">Then add a test for the aborted request.</p><p class="queued">Queued — sends when Claude finishes <span>Cancel</span></p></div>
         <div class="aw-view" data-s="3"><div class="use"><p><b>Context window</b><span>84.2k / 200.0k (42%)</span></p><i style="--v:.42"></i><p><span>Compact session</span></p></div><div class="use"><p><b>Your usage limits</b></p><p>Session limit<span>Resets in 2 hr 14 min</span><b>38%</b></p><i style="--v:.38"></i><p>Weekly · all models<span>Resets Mon 09:00</span><b>21%</b></p><i style="--v:.21"></i></div></div>
-        <div class="aw-view" data-s="4"><p>I'll read the open review threads first.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>threads</b>acme/web-app#482</p><code>1. src/search/useSearch.ts:12
-   @mira: Cancel the previous request here.
-2. src/search/useSearch.ts:15
-   @jonas: An aborted request clears the spinner.</code></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>checks</b>acme/web-app#482</p><code>- [failure] unit · required
+        <div class="aw-view" data-s="4"><p>I'll read the open review thread first.</p><div class="tool"><p><svg><use href="#i-check"/></svg><b>threads</b>acme/harbor-api#482</p><code>1. src/search/useSearch.ts:14
+   @dana: Debounce it and cancel the old request.</code></div><div class="tool"><p><svg><use href="#i-check"/></svg><b>checks</b>acme/harbor-api#482</p><code>- [failure] unit · required
 - [success] lint · required</code></div></div>
         <div class="aw-in"><p><span class="i0">Ask Claude or describe a task…</span><span class="i1">Message will be queued…</span></p><div><span>Ask</span><span>Default (recommended)</span><span>effort</span><i></i><b><svg><use href="#i-arrow"/></svg></b></div></div>
       </div>
@@ -662,16 +660,16 @@
     <article class="ft ft-check"><div class="ui" aria-hidden="true"><ul class="ui-req"><li class="ok"><svg aria-hidden="true"><use href="#a-ok"/></svg><span><b>All 6 required checks passed</b></span></li><li class="ok"><svg aria-hidden="true"><use href="#a-ok"/></svg><span><b>2 of 2 required approvals</b></span></li><li class="no"><svg aria-hidden="true"><use href="#a-x"/></svg><span><b>Branch is behind main</b><small>The base branch requires it to be up to date</small></span><em>Update branch</em></li><li class="ok"><svg aria-hidden="true"><use href="#a-ok"/></svg><span><b>All conversations resolved</b></span></li><li class="ok"><svg aria-hidden="true"><use href="#a-ok"/></svg><span><b>No conflicts with main</b></span></li></ul></div><h3>Merge checklist</h3><p>Approvals, code owners, required checks, open threads, conflicts and a branch that is behind, each with the action that clears it.</p></article>
     <article class="ft ft-pal"><div class="ui" aria-hidden="true"><div class="ui-pal"><p><svg aria-hidden="true"><use href="#a-search"/></svg><span>re</span></p><ul><li class="is-on"><svg aria-hidden="true"><use href="#a-refresh"/></svg><b>Refresh</b><kbd>⌘R</kbd></li><li><svg aria-hidden="true"><use href="#a-eye"/></svg><b>Review requests</b><kbd>⌘1</kbd></li><li><svg aria-hidden="true"><use href="#a-repo"/></svg><b>Repositories</b><kbd>⌘4</kbd></li><li><svg aria-hidden="true"><use href="#a-pr"/></svg><b>Retry failed page loads</b><kbd>#476</kbd></li></ul></div></div><h3>Command palette</h3><p>⌘K opens it, Ctrl+K on Windows and Linux. Jump to a pull request, a repository or an agent session without the mouse.</p></article>
     <article class="ft ft-risk"><div class="ui" aria-hidden="true"><div class="ui-risk"><p class="sw"><span>All changes</span><b>Since your review · 2 commits</b></p><p class="tags"><i>Migrations (1)</i><i class="ci">CI config (1)</i></p><ul><li class="hot"><span>db/migrations/0042_search_index.sql</span><i class="a">+18</i><i class="d">−0</i></li><li class="warm"><span>.github/workflows/test.yml</span><i class="a">+3</i><i class="d">−1</i></li><li><span>src/search/useSearch.ts</span><i class="a">+6</i><i class="d">−1</i></li></ul></div></div><h3>Changes since your last review</h3><p>Come back to a pull request and see only what moved since you last looked. Secrets, migrations and CI config are flagged.</p></article>
-    <article class="ft ft-stack"><div class="ui" aria-hidden="true"><ul class="ui-stack"><li><i class="node ok"></i><span><b>Debounce search queries</b><small>#482</small></span><em class="ok">Ready</em></li><li><i class="node wait"></i><span><b>Cancel stale searches</b><small>#484 stacked on #482</small></span><em class="wait">Checks running</em></li><li><i class="node sky"></i><span><b>Share the search hook</b><small>#486 stacked on #484</small></span><em class="sky">In review</em></li></ul><p class="sticky"><b>Decision</b>Merge the API first.</p></div><h3>Stacked pull requests</h3><p>Follow a stack as one chain, in a list or a graph, see which layer needs you, and keep notes that never leave your machine.</p></article>
+    <article class="ft ft-stack"><div class="ui" aria-hidden="true"><ul class="ui-stack"><li><i class="node ok"></i><span><b>Debounce search queries</b><small>#482</small></span><em class="ok">Ready</em></li><li><i class="node wait"></i><span><b>Cancel stale searches</b><small>#484 stacked on #482</small></span><em class="wait">Checks running</em></li><li><i class="node sky"></i><span><b>Share the search hook</b><small>#486 stacked on #484</small></span><em class="sky">In review</em></li></ul><p class="sticky"><b>Decision</b>Merge the API first.</p></div><h3>Stacked pull requests</h3><p>Follow a stack as one chain, in a list or a graph, see which layer needs you, and keep private notes that are never posted to your git host.</p></article>
   </div>
   <dl class="more" data-more>
     <div><dt>Native on every platform</dt><dd>SwiftUI on macOS, WinUI 3 on Windows, GTK 4 on Linux, each with its own controls and keychain. On Windows, diffs and conversations render in WebView2.</dd></div>
-    <div><dt>Agent workspace</dt><dd>A chat for the official Claude Code CLI beside the pull request, with live tasks, their output and separate work and personal accounts.</dd></div>
-    <div><dt>Context for the agent</dt><dd>A small local MCP server lets Claude read the pull request, threads, checks and changed files you have open, and leave notes on your stack.</dd></div>
+    <div><dt>Re-request review</dt><dd>After you push, ask again with one click. PullYard says how many commits landed since the review.</dd></div>
+    <div><dt>Live tasks</dt><dd>Every command and subagent Claude runs, listed as it happens, with duration, failures and full output.</dd></div>
     <div><dt>Fix failing CI</dt><dd>Hand the failing log to the agent, and get a notification when it finishes.</dd></div>
     <div><dt>Drafts survive a restart</dt><dd>Pending comments and the review summary are kept. Quit in the middle of a sentence, and it is there when you come back.</dd></div>
-    <div><dt>Private by default</dt><dd>The token stays in the system keychain and the app talks to your git host directly. No backend, no analytics. Lock an account with a PIN.</dd></div>
-    <div><dt>Keyboard first</dt><dd>⌘R refreshes, C jumps to the next comment, V marks a file viewed.</dd></div>
+    <div><dt>Private by default</dt><dd>The token stays in the system keychain and the app talks to your git host directly. No backend, no analytics.</dd></div>
+    <div><dt>Keyboard first</dt><dd>Write a review, approve, merge and mark files viewed from the keyboard. V marks a file viewed; ⌘R refreshes, Ctrl+R on Windows and Linux.</dd></div>
     <div hidden data-min-version="2.16.0"><dt>Projects board</dt><dd>GitHub Projects as a board: group cards by any field, filter them, drag a card to another column or use Move to. Works with GitHub Enterprise.</dd></div>
     <div><dt>Updates itself</dt><dd>Checks for a release every six hours. macOS, the Windows installer and the Linux tarball update in place; other builds open the release page.</dd></div>
   </dl>
@@ -700,7 +698,7 @@
     <details name="faq"><summary>Is there a GitHub pull request app for Linux?</summary><p>Yes. PullYard has a native GTK 4 build for Linux on x86_64 and ARM64, shipped as a .deb package, a Flatpak and a tarball. It reviews GitHub and GitHub Enterprise pull requests, and GitLab and Bitbucket Cloud ones too. GitHub Desktop has no official Linux build.</p></details>
     <details name="faq"><summary>How do I fix pull request review comments with Claude Code?</summary><p>Open the pull request in PullYard, click Fix with agent and press Launch. The unresolved review comments go to the official Claude Code CLI, which you install yourself. By default the fix runs in its own git worktree, so your checkout stays as it was. You approve tool calls, read a diff for each edit, then push and re-request review.</p></details>
     <details name="faq"><summary>Does PullYard commit or push code?</summary><p>Only through the agent, when you ask for it. PullYard covers the review side: diffs, comments, approvals, checks and merging. It has no staging area or commit editor for your own local changes, so use it next to GitHub Desktop, GitKraken, Tower or the git command line.</p></details>
-    <details name="faq"><summary>Does PullYard support stacked pull requests?</summary><p>Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer that stay on your machine. It does not create or restack branches.</p></details>
+    <details name="faq"><summary>Does PullYard support stacked pull requests?</summary><p>Yes. PullYard shows a stack of pull requests as one chain, as a list or a graph, with the status of every layer, and lets you keep notes on each layer. Notes are stored on your machine and never posted to your git host; the agent can read them when you use it. It does not create or restack branches.</p></details>
     <details name="faq"><summary>What does Claude Code see when it fixes a pull request?</summary><p>PullYard runs a small local MCP server. Through it, Claude Code can read the open pull request, its review threads, its checks and its changed files, and add notes to your stack. Nothing passes through a PullYard server, because there isn't one. What Claude Code reads goes to Anthropic, or to the provider you configured.</p></details>
     <details name="faq"><summary>Is PullYard free?</summary><p>Yes. PullYard is free and open source under the MIT license, with no paid tier and no account. The app has no backend and no analytics, and talks to your git host directly. Your token stays in the system keychain.</p></details>
     <details name="faq"><summary>Why does macOS or Windows warn me?</summary><p>The macOS app is not notarized yet and the Windows builds are not code-signed yet, so the system asks before the first launch. On macOS, open System Settings → Privacy &amp; Security → Open Anyway. On Windows, choose More info → Run anyway. You do this once. The source code and all release builds are public on GitHub.</p></details>
@@ -743,6 +741,7 @@
       </div>
       <aside class="os-side">
         <a class="btn btn-light btn-lg" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard.dmg"><svg aria-hidden="true"><use href="#i-apple"/></svg>Download DMG</a>
+        <p class="rel"><span data-rel></span><a href="https://github.com/pullyard/pullyard/releases/latest">Release notes</a></p>
         <ul><li>macOS 14 or later</li><li>Apple Silicon or Intel</li><li>Optional: GitHub CLI</li><li>Optional: Claude Code CLI</li></ul>
       </aside>
     </div>
@@ -764,6 +763,7 @@
         <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-arm64-setup.exe">ARM64 setup</a>
         <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-x64-portable.zip">Portable x64</a>
         <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-windows-arm64-portable.zip">Portable ARM64</a>
+        <p class="rel"><span data-rel></span><a href="https://github.com/pullyard/pullyard/releases/latest">Release notes</a></p>
         <ul><li>Windows 10 1809+ or 11</li><li>WebView2 Runtime</li></ul>
       </aside>
     </div>
@@ -787,6 +787,7 @@
         <a class="btn btn-light btn-lg" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-linux-x86_64.flatpak"><svg aria-hidden="true"><use href="#i-linux"/></svg>Download Flatpak</a>
         <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest/download/PullYard-linux-x86_64.tar.gz">Tarball x86_64</a>
         <a class="os-alt" href="https://github.com/pullyard/pullyard/releases/latest">.deb and ARM64 builds</a>
+        <p class="rel"><span data-rel></span><a href="https://github.com/pullyard/pullyard/releases/latest">Release notes</a></p>
         <ul><li>GTK 4 and libadwaita</li><li>x86_64 or ARM64</li></ul>
       </aside>
     </div>
@@ -852,7 +853,7 @@
         <g class="ct yd-lift" style="display:none"></g>
       </svg>
       <div class="yard-tip"><span class="tip-row"><span class="tip-n"></span><span class="tip-t"></span></span><span class="tip-s"></span></div>
-      <div class="yard-toast"><span class="tk"><svg aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>Merged into <code>main</code></div>
+      <div class="yard-toast"><span class="tk"><svg aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span><span><b class="yard-n">#482</b> is in the yard</span></div>
     </div>
   </div>
 </footer>

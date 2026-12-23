@@ -109,7 +109,7 @@
 .yard-toast.is-on{opacity:1;visibility:visible;transform:translate(-50%,-100%);transition:opacity .2s var(--ease),transform .55s cubic-bezier(.34,1.56,.64,1),visibility 0s}
 .yard-toast .tk{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#0b1020}
 .yard-toast .tk svg{width:12px;height:12px}
-.yard-toast code{font:600 12px var(--mono);color:var(--violet-ink)}
+.yard-toast .yard-n{font:600 12px var(--mono);color:var(--violet-ink)}
 @media (max-width:640px){.yard-svg{right:var(--s-4)}.yard-inner{padding:0 var(--s-4)}}
 .sea-wave{position:absolute;left:0;right:0;bottom:19px;height:8px;background:var(--wake);opacity:.3;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 T60 4 T80 4' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/80px 8px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 T60 4 T80 4' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/80px 8px repeat-x}
 .sea-wave.w2{bottom:9px;opacity:.18;-webkit-mask-size:128px 8px;mask-size:128px 8px}

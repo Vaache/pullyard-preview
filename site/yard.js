@@ -130,7 +130,7 @@
       [[747, "Fix flaky SearchBar test", "merged"], [753, "Content snapshots: buffer selection and ranged regions", "open"]],
       [[735, "Fix wrapped search navigation and selection summaries", "open"]]
     ];
-    var QUEUE = [[482, "Debounce search queries"], [760, "Cancel stale searches"], [763, "Fix flaky SearchBar test on Linux"], [766, "Keep selection summaries after output"], [769, "Dirty only the updated rows on Windows"]];
+    var QUEUE = [[482, "Debounce search queries"], [484, "Cancel stale searches"], [763, "Fix flaky SearchBar test on Linux"], [766, "Keep selection summaries after output"], [769, "Dirty only the updated rows on Windows"]];
     var cols = [[], [], [], [], []];
 
     function setBox(g, n, title, state) {
@@ -220,7 +220,7 @@
     bubble.className = "ahoy";
     bubble.setAttribute("role", "status");
 
-    var B = { x: 0, v: 0, face: 1, W: 58, H: 53, berth: 0, start: 40, maxY: 1, svgScale: 1, sc: 1, lastX: 0, dist: 0, cargo: null, qi: 0, merging: false, lastBig: 0, sv: 0, lastRaw: window.scrollY, init: false, key: "", tkey: "" };
+    var B = { x: 0, v: 0, face: 1, W: 58, H: 53, berth: 0, start: 40, maxY: 1, svgScale: 1, sc: 1, lastX: 0, dist: 0, cargo: null, qi: 0, want: false, fresh: true, drop: null, merging: false, lastBig: 0, sv: 0, lastRaw: window.scrollY, init: false, key: "", tkey: "" };
     var yardOn = !hasIO;
 
     if (motion) {
@@ -231,14 +231,38 @@
     }
     document.body.appendChild(bubble);
 
+    function stopDrop() { if (B.drop) { B.drop.cancel(); B.drop = null; } }
     function loadCargo(animate) {
-      var q = QUEUE[B.qi++ % QUEUE.length];
+      stopDrop();
+      if (B.qi >= QUEUE.length) { boat.classList.add("is-unloaded"); return; }
+      var q = QUEUE[B.qi];
       B.cargo = { n: q[0], t: q[1] };
-      boat.style.setProperty("--cargo", STATE.open[0]);
+      boat.style.setProperty("--cargo", STATE.merged[0]);
       boat.classList.remove("is-unloaded");
-      if (animate && cargoEl.animate) cargoEl.animate([{ transform: "translateY(-60px)", opacity: 0 }, { transform: "translateY(6px)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], { duration: 620, easing: "cubic-bezier(.3,.7,.3,1)" });
+      if (animate && cargoEl.animate) B.drop = cargoEl.animate([{ transform: "translateY(-60px)", opacity: 0 }, { transform: "translateY(6px)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], { duration: 620, delay: 160, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
     }
-    loadCargo(false);
+    function sync(animate) {
+      if (B.merging) return;
+      if (!B.want && B.cargo) {
+        stopDrop();
+        B.cargo = null;
+        boat.classList.add("is-unloaded");
+        if (animate && cargoEl.animate) B.drop = cargoEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "linear" });
+      }
+      if (B.want && B.fresh) {
+        B.fresh = false;
+        if (!B.cargo) loadCargo(animate);
+      }
+      wake(boatActor);
+    }
+    if (motion) {
+      boat.classList.add("is-unloaded");
+      window.pyCargo = function (on, animate) {
+        B.want = on;
+        if (!on) B.fresh = true;
+        sync(animate);
+      };
+    } else loadCargo(false);
 
     function vprog(y) { return clamp((y - (B.from || 0)) / Math.max(1, B.maxY - (B.from || 0)), 0, 1); }
     function targetX(y) { return B.start + (B.berth - B.start) * vprog(y); }
@@ -304,8 +328,7 @@
         if (css !== B.key) { B.key = css; boat.style.transform = css; }
         var tcss = "rotate(" + rot.toFixed(2) + "deg) scale(" + B.sc.toFixed(4) + ")";
         if (tcss !== B.tkey) { B.tkey = tcss; tilt.style.transform = tcss; }
-        if (p > 0.995 && settled && B.cargo && !B.merging && yardOn) startMerge();
-        if (p < 0.85 && !B.cargo && !B.merging) loadCargo(true);
+        if (p > 0.995 && settled && B.want && B.cargo && !B.merging && yardOn) startMerge();
         return !settled;
       }
     };
@@ -365,7 +388,7 @@
       var cr = cargoEl.getBoundingClientRect(), pt = svgPoint(cr.left + cr.width / 2, cr.top);
       B.merging = true;
       M = { t: 0, ci: ci, grabX: pt.x, grabY: pt.y - 3, s0: clamp(cr.width / B.svgScale / CW, 0.3, 1.2), grabbed: false, released: false, colX: COLS[ci] + CW / 2, landY: DECK - (cols[ci].length + 1) * 16 + 1 - 3, lastTx: TR_REST, sway: 0 };
-      setBox(lift, B.cargo.n, B.cargo.t, "open");
+      setBox(lift, B.cargo.n, B.cargo.t, "merged");
       wake(mergeActor);
     }
     function seg(t, a, b) { return ease(clamp((t - a) / (b - a), 0, 1)); }
@@ -396,12 +419,12 @@
         if (m.grabbed && !m.released && t >= 3050) {
           m.released = true;
           lift.style.display = "none";
-          var g = addBox(m.ci, B.cargo.n, B.cargo.t, "open");
+          var g = addBox(m.ci, B.cargo.n, B.cargo.t, "merged");
+          B.qi++;
           B.cargo = null;
           setTimeout(function () {
-            setBox(g, g.__pr.n, g.__pr.t, "merged");
             g.classList.add("is-flash");
-            showToast(m.colX, m.landY + 3);
+            showToast(m.colX, m.landY + 3, g.__pr.n);
             puff(false);
           }, 160);
         }
@@ -412,12 +435,13 @@
         cable.setAttribute("y2", hy.toFixed(2));
         hookG.setAttribute("transform", "translate(0 " + hy.toFixed(2) + ")");
         if (m.grabbed && !m.released) lift.setAttribute("transform", "translate(" + tx.toFixed(2) + " " + (hy + 3).toFixed(2) + ") rotate(" + m.sway.toFixed(2) + ") scale(" + sc.toFixed(3) + ") translate(-17 0)");
-        if (m.t >= 4100) { M = null; B.merging = false; return false; }
+        if (m.t >= 4100) { M = null; B.merging = false; sync(false); return false; }
         return true;
       }
     };
     var toastTimer = 0;
-    function showToast(x, y) {
+    function showToast(x, y, n) {
+      toast.querySelector(".yard-n").textContent = "#" + n;
       var r = ysvg.getBoundingClientRect(), b = yInner.getBoundingClientRect(), s = B.svgScale;
       toast.style.left = (r.left - b.left + x * s).toFixed(1) + "px";
       toast.style.top = (r.top - b.top + y * s - 8).toFixed(1) + "px";
